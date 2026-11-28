@@ -366,7 +366,9 @@ function setShelfView(view) {
 // ── 책 시각 속성 (책 id 시드로 고정: 새로고침해도 안 변함) ──
 const BS_FILLS = ['f-terra', 'f-ochre', 'f-sage', 'f-teal', 'f-cream', 'f-clay', 'f-plum', 'f-denim', 'f-olive', 'f-rust'];
 const BS_MOSAIC_MAX = 4; // 달력 한 칸에 보여주는 표지 수
-const BS_BOOK_SLOT_PX = 80; // 책장에서 책 한 권이 차지하는 폭 (책 74 + 좌우 여백 3*2)
+const BS_BOOK_MARGIN_PX = 6; // 책 좌우 margin 3*2 (bookshelf.css .bs-bkf)
+const BS_BOOKS_PADDING_PX = 8; // 책 줄 좌우 padding 4*2 (bookshelf.css .bs-books)
+const BS_BOOKS_GAP_PX = 7; // 책 사이 gap (bookshelf.css .bs-books)
 
 function bsHash(str) {
     let h = 2166136261;
@@ -582,10 +584,11 @@ function renderShelfSection(host, meta, entries, opts, innerW) {
     label.innerHTML = `${escapeHtml(meta.label)} <span class="n">${meta.now ? meta.count + '권' : '· ' + meta.count}</span>`;
     wrap.appendChild(label);
 
-    const items = entries.map(entry => ({ entry, w: BS_BOOK_SLOT_PX }));
+    const bookW = parseFloat(getComputedStyle(host).getPropertyValue('--bs-book-w')) || 74;
+    const items = entries.map(entry => ({ entry, w: bookW + BS_BOOK_MARGIN_PX }));
     if (opts.plant) items.push({ plant: true, w: 54 });
 
-    const gap = 7;
+    const rowLimit = innerW - BS_BOOKS_PADDING_PX;
     let row = [];
     let rowW = 0;
     const flush = () => {
@@ -603,10 +606,10 @@ function renderShelfSection(host, meta, entries, opts, innerW) {
         rowW = 0;
     };
     items.forEach(it => {
-        const w = it.w + gap;
-        if (rowW + w > innerW && row.length) flush();
+        const w = row.length ? it.w + BS_BOOKS_GAP_PX : it.w;
+        if (rowW + w > rowLimit && row.length) flush();
+        rowW += row.length ? it.w + BS_BOOKS_GAP_PX : it.w;
         row.push(it);
-        rowW += w;
     });
     flush();
 
