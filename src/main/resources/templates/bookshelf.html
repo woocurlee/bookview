@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('내 책장 - BookView')}"></head>
+<body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
+    <header th:replace="~{layout :: header}"></header>
+
+    <div class="max-w-7xl mx-auto px-5 py-5">
+        <link rel="stylesheet" href="/css/bookshelf.css">
+        <div id="panelShelf" data-owner="true">
+            <!-- 독서 통계 -->
+            <section id="readingStats" class="bs-stats hidden" aria-labelledby="readingStatsTitle">
+                <h3 id="readingStatsTitle" class="bs-stats-title">📊 독서 통계</h3>
+                <div class="bs-stats-summary">
+                    <div class="bs-stat"><span id="statThisMonth" class="bs-stat-num">0</span><span class="bs-stat-label">이번 달</span></div>
+                    <div class="bs-stat"><span id="statThisYear" class="bs-stat-num">0</span><span class="bs-stat-label">올해</span></div>
+                    <div class="bs-stat"><span id="statTotal" class="bs-stat-num">0</span><span class="bs-stat-label">전체</span></div>
+                </div>
+                <p class="bs-stats-sub">최근 12개월</p>
+                <div id="statMonthlyChart" class="bs-chart" role="img"></div>
+                <p class="bs-stats-sub">연도별</p>
+                <div id="statYearlyList" class="bs-years"></div>
+            </section>
+
+            <div class="bs-toolbar">
+                <h2 class="bs-h2">📚 내 서재</h2>
+                <div class="spacer"></div>
+                <div class="bs-seg" role="tablist" aria-label="뷰 전환">
+                    <button type="button" class="bs-seg-btn" data-action="bs-view" data-view="calendar">달력</button>
+                    <button type="button" class="bs-seg-btn" data-action="bs-view" data-view="shelf">책장</button>
+                </div>
+                <button type="button" data-action="bs-add-open" class="bs-add">＋ 책 추가</button>
+            </div>
+
+            <div class="bs-scene" id="bsScene">
+                <!-- 달력 뷰 -->
+                <div id="viewCalendar">
+                    <div id="readingStrip" class="bs-reading hidden">
+                        <p class="bs-reading-label">📖 읽는 중</p>
+                        <div id="readingStripList" class="bs-reading-row"></div>
+                    </div>
+                    <div id="bookshelfCalendar">
+                        <div class="bs-cal-nav">
+                            <button type="button" data-action="bs-month" data-delta="-1" aria-label="이전 달">‹</button>
+                            <span id="calendarLabel" class="bs-cal-label"></span>
+                            <button type="button" data-action="bs-month" data-delta="1" aria-label="다음 달">›</button>
+                        </div>
+                        <div class="bs-cal-week"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
+                        <div id="calendarGrid" class="bs-cal-grid"></div>
+                    </div>
+                </div>
+
+                <!-- 책장 뷰 -->
+                <div id="viewShelf" class="hidden"></div>
+
+                <!-- 빈 상태 -->
+                <div id="shelfEmpty" class="bs-empty hidden">
+                    <div class="bs-empty-emoji">📚</div>
+                    <p>아직 등록된 책이 없습니다.</p>
+                    <button type="button" data-action="bs-add-open" class="bs-add">첫 책 추가하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 책장 데이터 island -->
+    <script type="application/json" id="bookshelfReadingData" th:utext="${bookshelfReadingJson}">[]</script>
+    <script type="application/json" id="bookshelfFinishedData" th:utext="${bookshelfFinishedJson}">[]</script>
+    <script type="application/json" id="readingStatsData" th:utext="${readingStatsJson}">{}</script>
+
+    <!-- 책 추가 모달 -->
+    <div id="addBookModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl p-5 md:p-8 w-11/12 max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">책 추가</h2>
+                <button type="button" data-action="bs-add-close" class="text-stone-400 hover:text-stone-600 text-3xl leading-none">&times;</button>
+            </div>
+            <div id="bsSearchSection">
+                <div class="flex gap-2 mb-4">
+                    <input id="bsBookSearch" type="text" placeholder="책 제목, 저자로 검색"
+                        class="flex-1 p-3 border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500" autocomplete="off">
+                    <button type="button" data-action="bs-search" class="px-5 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 whitespace-nowrap">검색</button>
+                </div>
+                <div id="bsBookLoading" class="hidden text-center py-4 text-stone-500">불러오는 중...</div>
+                <div id="bsBookList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+            <div id="bsSelectedSection" class="hidden">
+                <div class="flex gap-4 items-center p-4 bg-amber-50 border border-amber-200 rounded-lg mb-4">
+                    <img id="bsSelectedThumbnail" src="" alt="선택한 책 표지" class="w-16 h-24 object-contain flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <div id="bsSelectedTitle" class="font-bold text-stone-800 line-clamp-2"></div>
+                        <div id="bsSelectedAuthor" class="text-stone-600 text-sm line-clamp-1"></div>
+                    </div>
+                    <button type="button" data-action="bs-clear-selection" class="text-amber-600 text-sm hover:underline whitespace-nowrap">변경</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+                    <div>
+                        <label class="block mb-1 text-sm font-semibold text-stone-700">시작일 <span class="text-stone-400 font-normal">(선택)</span></label>
+                        <input id="bsStartedAt" type="date" class="block w-full min-w-0 min-h-[44px] appearance-none bg-white px-2 py-2 sm:p-3 border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-semibold text-stone-700">완독일</label>
+                        <input id="bsFinishedAt" type="date" class="block w-full min-w-0 min-h-[44px] appearance-none bg-white px-2 py-2 sm:p-3 border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+                <p class="text-xs text-stone-500 mb-4">완독일을 비워두면 "읽는 중"으로 표시됩니다.</p>
+                <button type="button" data-action="bs-submit" class="w-full py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-semibold">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 책 상세/편집 모달 -->
+    <div id="entryDetailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl p-5 md:p-8 w-11/12 max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">책 정보</h2>
+                <button type="button" data-action="bs-detail-close" class="text-stone-400 hover:text-stone-600 text-3xl leading-none">&times;</button>
+            </div>
+            <div class="flex gap-4 items-start mb-4">
+                <img id="edThumbnail" src="" alt="책 표지" class="w-20 h-28 object-contain flex-shrink-0 rounded shadow">
+                <div class="flex-1 min-w-0">
+                    <div id="edTitle" class="font-bold text-stone-800 mb-1"></div>
+                    <div id="edAuthor" class="text-stone-600 text-sm"></div>
+                    <div id="edReadTag" class="hidden inline-block mt-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5"></div>
+                </div>
+            </div>
+            <div id="edOwnerControls">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <label class="block mb-1 text-sm font-semibold text-stone-700">시작일</label>
+                        <input id="edStartedAt" type="date" class="block w-full min-w-0 min-h-[44px] appearance-none bg-white px-2 py-2 sm:p-3 border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-sm font-semibold text-stone-700">완독일</label>
+                        <input id="edFinishedAt" type="date" class="block w-full min-w-0 min-h-[44px] appearance-none bg-white px-2 py-2 sm:p-3 border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" data-action="bs-entry-delete" class="px-4 py-3 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 font-semibold">삭제</button>
+                    <button type="button" data-action="bs-entry-save" class="flex-1 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-semibold">저장</button>
+                </div>
+            </div>
+            <div id="edReadonly" class="hidden text-stone-600 text-sm bg-stone-50 rounded-lg p-4"></div>
+        </div>
+    </div>
+
+    <!-- 같은 날 완독한 책 목록 모달 -->
+    <div id="dayBooksModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl p-5 w-11/12 max-w-sm max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="dayModalTitle" class="text-lg font-bold text-gray-800">완독한 책</h2>
+                <button type="button" data-action="bs-day-close" class="text-stone-400 hover:text-stone-600 text-3xl leading-none">&times;</button>
+            </div>
+            <div id="dayBooksList" class="flex flex-col gap-2"></div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout :: footer}"></footer>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/bookshelf.js"></script>
+    <script src="/js/my-page.js"></script>
+    <script th:replace="~{layout :: mobileMenuScript}"></script>
+</body>
+</html>

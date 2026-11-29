@@ -57,7 +57,7 @@
             <div class="flex gap-1 border-b border-stone-200 mb-6">
                 <button id="tabReviewsBtn" type="button" data-action="bs-tab" data-tab="reviews"
                     class="px-4 py-3 font-bold text-stone-800 border-b-2 border-amber-500 -mb-px transition-colors">📝 리뷰</button>
-                <button id="tabShelfBtn" type="button" data-action="bs-tab" data-tab="shelf"
+                <button th:unless="${isOwner}" id="tabShelfBtn" type="button" data-action="bs-tab" data-tab="shelf"
                     class="px-4 py-3 font-bold text-stone-400 border-b-2 border-transparent -mb-px hover:text-stone-600 transition-colors">📚 읽은 책</button>
             </div>
 
@@ -108,9 +108,9 @@
             </div>
             </div><!-- /panelReviews -->
 
-            <!-- 읽은 책 패널 -->
-            <link rel="stylesheet" href="/css/bookshelf.css">
-            <div id="panelShelf" class="hidden" th:attr="data-owner=${isOwner}">
+            <!-- 읽은 책 패널 (타인 프로필에서만 표시) -->
+            <link th:unless="${isOwner}" rel="stylesheet" href="/css/bookshelf.css">
+            <div th:unless="${isOwner}" id="panelShelf" class="hidden" th:attr="data-owner=${isOwner}">
                 <!-- 독서 통계 (완독 기록이 없으면 숨김) -->
                 <section id="readingStats" class="bs-stats hidden" aria-labelledby="readingStatsTitle">
                     <h3 id="readingStatsTitle" class="bs-stats-title">📊 독서 통계</h3>
@@ -297,7 +297,9 @@
     <footer th:replace="~{layout :: footer}"></footer>
 
     <script src="/js/common.js"></script>
-    <script src="/js/bookshelf.js"></script>
+    <th:block th:unless="${isOwner}">
+        <script src="/js/bookshelf.js"></script>
+    </th:block>
     <th:block th:if="${isOwner}">
         <script src="/js/my-page.js"></script>
     </th:block>
