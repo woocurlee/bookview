@@ -3,6 +3,7 @@ package com.woocurlee.bookview.controller
 import com.woocurlee.bookview.domain.BookshelfEntry
 import com.woocurlee.bookview.dto.CommentResponse
 import com.woocurlee.bookview.dto.toView
+import com.woocurlee.bookview.service.BookshelfService
 import com.woocurlee.bookview.service.CommentService
 import com.woocurlee.bookview.service.ReviewDetail
 import com.woocurlee.bookview.service.ReviewLikeService
@@ -27,18 +28,54 @@ class ViewController(
     private val reviewLikeService: ReviewLikeService,
     private val commentService: CommentService,
     private val userPageService: UserPageService,
+    private val bookshelfService: BookshelfService,
     private val objectMapper: ObjectMapper,
     @Value("\${app.base-url}") private val baseUrl: String,
 ) {
     @GetMapping("/")
     fun index(
-        model: Model,
         @AuthenticationPrincipal principal: Any?,
+        model: Model,
     ): String {
         if (principal == null || principal.toString() == "anonymousUser") {
             return "landing"
         }
 
+        val user = addUserToModel(principal, userService, model)
+        if (user != null && !user.isNicknameSet) {
+            return "redirect:/setup-nickname"
+        }
+
+        return "redirect:/bookshelf"
+    }
+
+    @GetMapping("/bookshelf")
+    fun bookshelf(
+        model: Model,
+        @AuthenticationPrincipal principal: Any?,
+    ): String {
+        if (principal == null || principal.toString() == "anonymousUser") {
+            return "redirect:/oauth2/authorization/google"
+        }
+
+        val user = addUserToModel(principal, userService, model)
+        if (user != null && !user.isNicknameSet) return "redirect:/setup-nickname"
+
+        val bookshelf = bookshelfService.getBookshelf(user!!.googleId)
+        val readingStats = bookshelfService.calculateReadingStats(bookshelf.finished)
+
+        model.addAttribute("bookshelfReadingJson", toBookshelfJson(bookshelf.reading))
+        model.addAttribute("bookshelfFinishedJson", toBookshelfJson(bookshelf.finished))
+        model.addAttribute("readingStatsJson", toDataIslandJson(readingStats))
+
+        return "bookshelf"
+    }
+
+    @GetMapping("/reviews")
+    fun reviews(
+        model: Model,
+        @AuthenticationPrincipal principal: Any?,
+    ): String {
         val user = addUserToModel(principal, userService, model)
         if (user != null && !user.isNicknameSet) {
             return "redirect:/setup-nickname"
@@ -54,7 +91,7 @@ class ViewController(
         model.addAttribute("reviews", reviewsPage.content)
         model.addAttribute("hasMoreReviews", reviewsPage.hasNext())
         model.addAttribute("commentCounts", commentService.getCommentCounts(reviewsPage.content.mapNotNull { it.id }))
-        model.addAttribute("canonicalUrl", baseUrl)
+        model.addAttribute("canonicalUrl", "$baseUrl/reviews")
 
         val likedReviewIds =
             reviewLikeService.getLikedReviewIdsOrEmpty(
