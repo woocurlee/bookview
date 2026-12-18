@@ -3,6 +3,7 @@ package com.woocurlee.bookview.service
 import com.woocurlee.bookview.domain.Review
 import com.woocurlee.bookview.domain.User
 import com.woocurlee.bookview.dto.ReadingStats
+import com.woocurlee.bookview.dto.RecentReading
 import org.springframework.stereotype.Service
 
 data class UserPageData(
@@ -13,6 +14,7 @@ data class UserPageData(
     val likedReviewIds: Set<String>,
     val bookshelf: BookshelfData,
     val readingStats: ReadingStats,
+    val recentReadings: List<RecentReading>,
 )
 
 @Service
@@ -52,7 +54,8 @@ class UserPageService(
             stats = stats,
             likedReviewIds = likedReviewIds,
             bookshelf = bookshelf,
-            readingStats = bookshelfService.calculateReadingStats(bookshelf.finished),
+            readingStats = bookshelfService.calculateReadingStats(bookshelf),
+            recentReadings = bookshelfService.getRecentReadings(bookshelf),
         )
     }
 }

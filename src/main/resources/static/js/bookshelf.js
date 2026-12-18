@@ -13,6 +13,8 @@ let bsEditingEntry = null;   // 상세/편집 모달에서 다루는 항목
 
 let bsCurrentView = 'calendar'; // 'calendar' | 'shelf'
 let bsResizeTimer = null;
+let bsYear = null;      // 선택한 연도 (null이면 전체)
+let bsYearTabs = [];    // 서버가 집계한 연도별 권수 (ReadingStats.yearTabs)
 const BS_VIEW_KEY = 'bookview.shelfView';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -44,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderShelf();
     window.addEventListener('resize', bsOnResize);
     bindShelfControls();
+    document.addEventListener(READING_YEAR_EVENT, (event) => applyShelfYear(event.detail.year));
 
     // 저장/수정/삭제 후 리로드해도 '읽은 책' 탭에 머물도록 복원
     if (location.hash === '#shelf') switchBookshelfTab('shelf');
@@ -251,6 +254,8 @@ function setTabActive(btnId, active) {
 function renderReadingStats(stats) {
     const section = document.getElementById('readingStats');
     const hasStats = Boolean(stats && stats.totalCount > 0);
+    bsYearTabs = (stats && stats.yearTabs) || [];
+    renderShelfBadge();
     section.classList.toggle('hidden', !hasStats);
 
     const profileCount = document.getElementById('readBooksCount');
@@ -261,7 +266,7 @@ function renderReadingStats(stats) {
     document.getElementById('statThisYear').textContent = `${stats.thisYearCount}권`;
     document.getElementById('statTotal').textContent = `${stats.totalCount}권`;
     renderMonthlyChart(stats.monthly);
-    renderYearlyList(stats.yearly);
+    renderYearlyList();
 }
 
 function renderMonthlyChart(monthly) {
@@ -303,21 +308,68 @@ function renderMonthlyChart(monthly) {
     });
 }
 
-function renderYearlyList(yearly) {
+// 연도 칩은 책장 필터를 겸한다 (클릭 처리는 reading-year.js)
+function renderYearlyList() {
     const list = document.getElementById('statYearlyList');
     list.innerHTML = '';
-    yearly.forEach(y => {
-        const chip = document.createElement('span');
+    bsYearTabs.forEach(tab => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
         chip.className = 'bs-year';
-        chip.textContent = `${y.year}년 ${y.count}권`;
+        chip.dataset.action = 'reading-year';
+        chip.dataset.year = tab.year === null ? '' : tab.year;
+        chip.setAttribute('aria-pressed', String(tab.year === bsYear));
+        chip.textContent = `${tab.year === null ? '전체' : tab.year + '년'} ${tab.finishedCount}권`;
         list.appendChild(chip);
     });
+}
+
+// ── 연도 필터 ──────────────────────────────────────────────
+function selectedYearTab() {
+    return bsYearTabs.find(tab => tab.year === bsYear);
+}
+
+// 책장 상단 "완독 N권 · 독서중 N권" 배지. 지난 연도에는 독서중 권수가 없다.
+function renderShelfBadge() {
+    const badge = document.getElementById('shelfBadge');
+    const tab = selectedYearTab();
+    const hasBooks = bsYearTabs.some(t => t.finishedCount > 0 || t.readingCount > 0);
+    badge.classList.toggle('hidden', !tab || !hasBooks);
+    if (!tab) return;
+    const reading = tab.readingCount === null ? '' : ` · 독서중 ${tab.readingCount}권`;
+    badge.textContent = `${tab.year === null ? '' : tab.year + '년 '}완독 ${tab.finishedCount}권${reading}`;
+}
+
+function visibleReading() {
+    if (bsYear === null) return bsReading;
+    const tab = selectedYearTab();
+    return tab && tab.readingCount !== null ? bsReading : [];
+}
+
+function visibleFinished() {
+    if (bsYear === null) return bsFinished;
+    return bsFinished.filter(e => Number((e.finishedAt || '').slice(0, 4)) === bsYear);
+}
+
+function applyShelfYear(year) {
+    bsYear = year;
+    if (year !== null && calYear !== year) {
+        // 그 해의 가장 최근 완독 달로 이동. 완독이 없으면(올해) 이번 달
+        const latest = visibleFinished()[0];
+        calYear = year;
+        calMonth = latest ? Number(latest.finishedAt.slice(5, 7)) - 1 : new Date().getMonth();
+    }
+    renderYearlyList();
+    renderShelfBadge();
+    bsRerender();
 }
 
 // 책장 변경은 이미 저장된 뒤이므로, 통계 갱신 실패를 저장 실패처럼 알리지 않는다.
 async function refreshReadingStats() {
     try {
         renderReadingStats(await API.get('/api/bookshelf/stats'));
+        // 선택한 연도의 마지막 책이 사라지면 탭도 없어지므로 전체로 되돌린다
+        if (!selectedYearTab()) selectReadingYear(null);
     } catch (e) {
         console.error('독서 통계 갱신 실패:', e);
     }
@@ -429,13 +481,14 @@ function attachCover(el, entry, onFail) {
 function renderReadingStrip() {
     const strip = document.getElementById('readingStrip');
     const list = document.getElementById('readingStripList');
-    if (bsReading.length === 0) {
+    const reading = visibleReading();
+    if (reading.length === 0) {
         strip.classList.add('hidden');
         return;
     }
     strip.classList.remove('hidden');
     list.innerHTML = '';
-    bsReading.forEach(entry => {
+    reading.forEach(entry => {
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'bs-mini-faced ' + bookFill(entry);
@@ -451,6 +504,9 @@ function renderReadingStrip() {
 // ── 달력 ──
 function renderCalendar() {
     document.getElementById('calendarLabel').textContent = `${calYear}년 ${calMonth + 1}월`;
+    // 연도를 선택하면 그 해 안에서만 이동한다
+    document.querySelector('[data-action="bs-month"][data-delta="-1"]').disabled = bsYear !== null && calMonth === 0;
+    document.querySelector('[data-action="bs-month"][data-delta="1"]').disabled = bsYear !== null && calMonth === 11;
     const grid = document.getElementById('calendarGrid');
     grid.innerHTML = '';
 
@@ -557,13 +613,23 @@ function renderShelfView() {
     if (innerW <= 0) return; // 아직 화면에 없음 (탭 전환 시 다시 렌더)
     host.innerHTML = '';
 
-    if (bsReading.length > 0) {
-        renderShelfSection(host, { label: '읽는 중', now: true, count: bsReading.length },
-            bsReading, { plant: true }, innerW);
+    const reading = visibleReading();
+    const finished = visibleFinished();
+    if (reading.length + finished.length === 0) {
+        const message = document.createElement('p');
+        message.className = 'bs-year-empty';
+        message.textContent = `${bsYear}년에 기록된 책이 없습니다.`;
+        host.appendChild(message);
+        return;
+    }
+
+    if (reading.length > 0) {
+        renderShelfSection(host, { label: '읽는 중', now: true, count: reading.length },
+            reading, { plant: true }, innerW);
     }
 
     const byYear = {};
-    bsFinished.forEach(e => {
+    finished.forEach(e => {
         const y = (e.finishedAt || '').slice(0, 4) || '기타';
         (byYear[y] = byYear[y] || []).push(e);
     });
@@ -853,6 +919,8 @@ async function bsSubmitEntry() {
         }
         bsSortEntries();
         closeAddBookModal();
+        // 추가한 책이 선택한 연도에 없으면 바로 보이도록 전체로 되돌린다
+        if (![...visibleReading(), ...visibleFinished()].includes(entry)) selectReadingYear(null);
         bsRerender();
         refreshReadingStats();
     } catch (e) {
