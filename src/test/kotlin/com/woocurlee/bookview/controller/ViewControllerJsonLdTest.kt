@@ -1,6 +1,7 @@
 package com.woocurlee.bookview.controller
 
 import com.woocurlee.bookview.domain.Review
+import com.woocurlee.bookview.service.BookshelfService
 import com.woocurlee.bookview.service.CommentService
 import com.woocurlee.bookview.service.ReviewDetail
 import com.woocurlee.bookview.service.ReviewLikeService
@@ -29,6 +30,8 @@ class ViewControllerJsonLdTest {
 
     @Mock lateinit var userPageService: UserPageService
 
+    @Mock lateinit var bookshelfService: BookshelfService
+
     private lateinit var controller: ViewController
     private val objectMapper = ObjectMapper()
 
@@ -41,6 +44,7 @@ class ViewControllerJsonLdTest {
                 reviewLikeService,
                 commentService,
                 userPageService,
+                bookshelfService,
                 objectMapper,
                 "https://bookview.my",
             )

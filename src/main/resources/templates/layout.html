@@ -51,6 +51,12 @@
             <div class="hidden lg:flex items-center gap-4">
                 <div th:if="${user != null}">
                     <div class="flex items-center gap-4">
+                        <a href="/bookshelf" class="px-4 py-2.5 text-stone-600 hover:text-stone-900 font-semibold transition-colors">
+                            📚 책장
+                        </a>
+                        <a href="/reviews" class="px-4 py-2.5 text-stone-600 hover:text-stone-900 font-semibold transition-colors">
+                            📋 피드
+                        </a>
                         <a href="/write-review" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 font-semibold">
                             ✏️ 리뷰 작성
                         </a>
@@ -87,7 +93,9 @@
                     <img src="/images/default-avatar.svg" alt="프로필" class="w-12 h-12 rounded-full">
                     <span th:text="${user.nickname}" class="font-semibold text-lg">사용자</span>
                 </div>
-                <a th:href="@{/u/{nickname}(nickname=${user.nickname})}" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md mt-2">👤 마이페이지</a>
+                <a href="/bookshelf" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md mt-2">📚 내 책장</a>
+                <a href="/reviews" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md">📋 피드</a>
+                <a th:href="@{/u/{nickname}(nickname=${user.nickname})}" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md">👤 프로필</a>
                 <a href="/write-review" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md">✏️ 글쓰기</a>
             </div>
             <div th:if="${user == null}">
