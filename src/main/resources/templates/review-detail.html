@@ -1,6 +1,58 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${seoTitle})}"></head>
+<style>
+    /* 리뷰 본문 서식. Tailwind 초기화(preflight)로 사라진 스타일을 에디터(write-review.html의 .ProseMirror)와 맞춘다 */
+    .review-content {
+        overflow-wrap: break-word;
+    }
+    .review-content > * + * {
+        margin-top: 0.75em;
+    }
+    .review-content h1,
+    .review-content h2,
+    .review-content h3 {
+        font-weight: 700;
+        line-height: 1.4;
+    }
+    .review-content h1 { font-size: 1.6em; }
+    .review-content h2 { font-size: 1.35em; }
+    .review-content h3 { font-size: 1.15em; }
+    .review-content blockquote {
+        border-left: 3px solid #d6d3d1;
+        padding-left: 12px;
+        color: #57534e;
+    }
+    .review-content pre {
+        background: #1e1e1e;
+        color: #eee;
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.9em;
+    }
+    .review-content code {
+        background: #efeeec;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.9em;
+    }
+    .review-content pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+    }
+    .review-content a {
+        color: #b45309;
+        text-decoration: underline;
+    }
+    .review-content ul { list-style: disc; padding-left: 1.5em; }
+    .review-content ol { list-style: decimal; padding-left: 1.5em; }
+    /* 에디터의 빈 줄은 <p></p>로 저장되어 높이가 0이 되므로 한 줄 높이를 준다 */
+    .review-content p:empty::before {
+        content: "\00a0";
+    }
+</style>
 <body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
     <header th:replace="~{layout :: header}"></header>
 
@@ -109,10 +161,8 @@
                 </div>
 
                 <!-- 리뷰 내용 -->
-                <div class="prose prose-gray max-w-none">
-                    <div class="text-stone-700 leading-relaxed text-base md:text-lg" th:utext="${review.content}">
-                        리뷰 내용...
-                    </div>
+                <div class="review-content text-stone-700 leading-relaxed text-base md:text-lg" th:utext="${review.content}">
+                    리뷰 내용...
                 </div>
 
                 <!-- 댓글 섹션 -->
