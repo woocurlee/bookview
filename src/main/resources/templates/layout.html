@@ -85,13 +85,13 @@
         </div>
     </div>
     <div id="mobileMenuOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden" data-action="menu-toggle"></div>
-    <div id="mobileMenu" class="fixed top-0 left-0 h-full w-[85vw] sm:w-80 bg-white shadow-xl transform -translate-x-full transition-transform duration-300 z-50 lg:hidden flex flex-col">
+    <div id="mobileMenu" class="fixed top-0 left-0 h-full w-[85vw] sm:w-80 bg-white shadow-xl transform -translate-x-full invisible transition-[transform,visibility] duration-300 z-50 lg:hidden flex flex-col">
         <div class="p-6 flex flex-col gap-4 flex-1">
             <button data-action="menu-toggle" class="self-end text-3xl text-gray-500 hover:text-gray-700">×</button>
             <div th:if="${user != null}">
                 <div class="flex items-center gap-3 pb-4 border-b border-gray-200">
-                    <img src="/images/default-avatar.svg" alt="프로필" class="w-12 h-12 rounded-full">
-                    <span th:text="${user.nickname}" class="font-semibold text-lg">사용자</span>
+                    <img src="/images/default-avatar.svg" alt="프로필" class="w-12 h-12 rounded-full flex-shrink-0">
+                    <span th:text="${user.nickname}" class="font-semibold text-lg [overflow-wrap:anywhere]">사용자</span>
                 </div>
                 <a href="/bookshelf" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md mt-2">📚 내 책장</a>
                 <a href="/reviews" class="block py-4 px-4 text-stone-700 hover:bg-amber-50 rounded-md">📋 피드</a>
