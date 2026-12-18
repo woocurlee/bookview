@@ -62,7 +62,7 @@ class ViewController(
         if (user != null && !user.isNicknameSet) return "redirect:/setup-nickname"
 
         val bookshelf = bookshelfService.getBookshelf(user!!.googleId)
-        val readingStats = bookshelfService.calculateReadingStats(bookshelf.finished)
+        val readingStats = bookshelfService.calculateReadingStats(bookshelf)
 
         model.addAttribute("bookshelfReadingJson", toBookshelfJson(bookshelf.reading))
         model.addAttribute("bookshelfFinishedJson", toBookshelfJson(bookshelf.finished))
@@ -164,6 +164,8 @@ class ViewController(
         model.addAttribute("bookshelfReadingJson", toBookshelfJson(data.bookshelf.reading))
         model.addAttribute("bookshelfFinishedJson", toBookshelfJson(data.bookshelf.finished))
         model.addAttribute("readBooksCount", data.bookshelf.finished.size)
+        model.addAttribute("readingStats", data.readingStats)
+        model.addAttribute("recentReadings", data.recentReadings)
         model.addAttribute("readingStatsJson", toDataIslandJson(data.readingStats))
         model.addAttribute(
             "metaDescription",

@@ -20,6 +20,7 @@
 /* ── 툴바 (제목 · 뷰 토글 · 책 추가) ── */
 #panelShelf .bs-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 #panelShelf .bs-h2 { font-size: 1.25rem; font-weight: 800; color: #292524; margin: 0; }
+#panelShelf .bs-badge { font-size: 12px; font-weight: 700; color: var(--bs-accent-strong); background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 #panelShelf .bs-toolbar .spacer { flex: 1 1 20px; }
 #panelShelf .bs-seg { display: inline-flex; background: #f4f1ec; border: 1px solid #e7e2da; border-radius: 10px; padding: 3px; gap: 2px; }
 #panelShelf .bs-seg.hidden { display: none; }
@@ -46,7 +47,10 @@
 #panelShelf .bs-chart-label { font-size: 10px; color: var(--cal-ink); white-space: nowrap; }
 #panelShelf .bs-chart-col.current .bs-chart-label { font-weight: 800; color: var(--bs-accent-strong); }
 #panelShelf .bs-years { display: flex; flex-wrap: wrap; gap: 6px; }
-#panelShelf .bs-year { font-size: 12px; font-weight: 700; color: var(--cal-ink); background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 999px; padding: 4px 10px; }
+#panelShelf .bs-stats-hint { font-weight: 600; opacity: 0.7; }
+#panelShelf .bs-year { appearance: none; font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--cal-ink); background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 999px; padding: 6px 12px; }
+#panelShelf .bs-year:hover { border-color: var(--bs-accent); }
+#panelShelf .bs-year[aria-pressed="true"] { background: var(--bs-accent); border-color: var(--bs-accent); color: #fff; }
 @media (max-width: 480px) {
   #panelShelf .bs-stats { padding: 14px; }
   #panelShelf .bs-stat-num { font-size: 1.125rem; }
@@ -82,6 +86,7 @@
 /* ── 달력 ── */
 #panelShelf .bs-cal-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
 #panelShelf .bs-cal-nav button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--edge); background: var(--paper); color: var(--edge); font-size: 15px; cursor: pointer; line-height: 1; padding: 0; }
+#panelShelf .bs-cal-nav button:disabled { opacity: 0.35; cursor: default; }
 #panelShelf .bs-cal-label { font-size: 15px; font-weight: 800; color: var(--edge); min-width: 120px; text-align: center; }
 #panelShelf .bs-cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
 #panelShelf .bs-cal-week div { text-align: center; font-size: 11px; font-weight: 800; color: var(--cal-ink); }
@@ -110,6 +115,7 @@
 #panelShelf .bs-shelf-label .n { font-weight: 700; opacity: 0.6; }
 #panelShelf .bs-shelf-label.now { background: #f4c470; }
 #panelShelf .bs-books { display: flex; align-items: flex-end; gap: 7px; padding: 26px 4px 0; min-height: 134px; }
+#panelShelf .bs-year-empty { text-align: center; color: var(--edge); margin: 0; padding: 32px 0; }
 #panelShelf .bs-plank { height: 12px; margin: 0; border-radius: 3px; background: linear-gradient(var(--wood-1), var(--wood-2)); border: 2px solid var(--edge); box-shadow: 0 7px 12px -7px rgba(50, 32, 14, 0.4); position: relative; }
 #panelShelf .bs-plank::after { content: ""; position: absolute; left: 8px; right: 8px; top: 2px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
 

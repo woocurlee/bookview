@@ -17,12 +17,13 @@
                 </div>
                 <p class="bs-stats-sub">최근 12개월</p>
                 <div id="statMonthlyChart" class="bs-chart" role="img"></div>
-                <p class="bs-stats-sub">연도별</p>
-                <div id="statYearlyList" class="bs-years"></div>
+                <p class="bs-stats-sub">연도별 <span class="bs-stats-hint">누르면 책장을 그 연도만 볼 수 있어요</span></p>
+                <div id="statYearlyList" class="bs-years" role="group" aria-label="책장 연도 선택"></div>
             </section>
 
             <div class="bs-toolbar">
                 <h2 class="bs-h2">📚 내 서재</h2>
+                <span id="shelfBadge" class="bs-badge hidden" aria-live="polite"></span>
                 <div class="spacer"></div>
                 <div class="bs-seg" role="tablist" aria-label="뷰 전환">
                     <button type="button" class="bs-seg-btn" data-action="bs-view" data-view="calendar">달력</button>
@@ -157,6 +158,7 @@
     <footer th:replace="~{layout :: footer}"></footer>
 
     <script src="/js/common.js"></script>
+    <script src="/js/reading-year.js"></script>
     <script src="/js/bookshelf.js"></script>
     <script src="/js/my-page.js"></script>
     <script th:replace="~{layout :: mobileMenuScript}"></script>

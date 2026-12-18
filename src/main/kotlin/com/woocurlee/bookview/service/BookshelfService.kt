@@ -5,6 +5,8 @@ import com.woocurlee.bookview.domain.Status
 import com.woocurlee.bookview.dto.AddBookshelfEntryRequest
 import com.woocurlee.bookview.dto.MonthlyReadCount
 import com.woocurlee.bookview.dto.ReadingStats
+import com.woocurlee.bookview.dto.ReadingYearTab
+import com.woocurlee.bookview.dto.RecentReading
 import com.woocurlee.bookview.dto.UpdateBookshelfEntryRequest
 import com.woocurlee.bookview.dto.YearlyReadCount
 import com.woocurlee.bookview.repository.BookshelfRepository
@@ -20,6 +22,9 @@ private val STATS_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
 
 /** 월별 추이에 보여줄 개월 수 */
 private const val TREND_MONTHS = 12L
+
+/** 프로필 '최근 활동'에 보여줄 최대 권수 */
+private const val RECENT_READING_LIMIT = 12
 
 /**
  * 유저 책장 데이터.
@@ -46,14 +51,14 @@ class BookshelfService(
     }
 
     /** 유저의 독서 통계를 조회한다. */
-    fun getReadingStats(userId: String): ReadingStats = calculateReadingStats(getBookshelf(userId).finished)
+    fun getReadingStats(userId: String): ReadingStats = calculateReadingStats(getBookshelf(userId))
 
-    /** 완독 항목을 완독일 기준으로 월별·연도별 집계한다. */
+    /** 완독 항목을 완독일 기준으로 월별·연도별 집계하고, 연도 탭에는 독서 중 권수도 함께 담는다. */
     fun calculateReadingStats(
-        finished: List<BookshelfEntry>,
+        bookshelf: BookshelfData,
         today: LocalDate = LocalDate.now(STATS_ZONE),
     ): ReadingStats {
-        val finishedDates = finished.mapNotNull { it.finishedAt }
+        val finishedDates = bookshelf.finished.mapNotNull { it.finishedAt }
         val countByMonth = finishedDates.groupingBy { YearMonth.from(it) }.eachCount()
         val countByYear = finishedDates.groupingBy { it.year }.eachCount()
         val thisMonth = YearMonth.from(today)
@@ -71,8 +76,37 @@ class BookshelfService(
                 countByYear
                     .toSortedMap(reverseOrder())
                     .map { (year, count) -> YearlyReadCount(year, count) },
+            yearTabs = buildYearTabs(countByYear, finishedDates.size, bookshelf.reading.size, today.year),
         )
     }
+
+    /**
+     * 독서 중인 책은 완독 연도가 없고 시작일도 선택 입력이라, 시작 연도와 무관하게 '지금'인 올해에만 센다.
+     */
+    private fun buildYearTabs(
+        finishedByYear: Map<Int, Int>,
+        totalFinished: Int,
+        readingCount: Int,
+        currentYear: Int,
+    ): List<ReadingYearTab> {
+        val years = (finishedByYear.keys + currentYear).sortedDescending()
+        return listOf(ReadingYearTab(null, totalFinished, readingCount)) +
+            years.map { year ->
+                ReadingYearTab(year, finishedByYear[year] ?: 0, readingCount.takeIf { year == currentYear })
+            }
+    }
+
+    /**
+     * 최근 독서 활동을 최신순으로 반환한다.
+     * 완독일, 시작일, 등록일 순으로 있는 날짜를 활동일로 본다. (지난 기록을 나중에 등록해도 최근으로 올라오지 않는다)
+     */
+    fun getRecentReadings(bookshelf: BookshelfData): List<RecentReading> =
+        (bookshelf.reading + bookshelf.finished)
+            .sortedWith(
+                compareByDescending<BookshelfEntry> { it.finishedAt ?: it.startedAt ?: it.createdAt.toLocalDate() }
+                    .thenByDescending { it.createdAt },
+            ).take(RECENT_READING_LIMIT)
+            .map { RecentReading(it.bookTitle, it.bookThumbnail, it.finishedAt) }
 
     /** 책장에 책을 추가한다. */
     fun addEntry(
