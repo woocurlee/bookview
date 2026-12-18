@@ -39,6 +39,7 @@ class ReviewController(
             mapOf(
                 "reviews" to reviewsPage.content,
                 "hasMore" to reviewsPage.hasNext(),
+                "contentPreviews" to reviewService.getContentPreviews(reviewsPage.content),
                 "commentCounts" to commentService.getCommentCounts(reviewsPage.content.mapNotNull { it.id }),
             ),
         )

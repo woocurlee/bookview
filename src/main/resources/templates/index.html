@@ -37,7 +37,7 @@
                         <p class="text-stone-700 italic text-base line-clamp-1 md:line-clamp-2" th:text="${review.quote}"></p>
                     </div>
                     <div class="text-stone-700 leading-relaxed mb-2.5 overflow-hidden line-clamp-3"
-                         th:utext="${review.content}">리뷰 내용...
+                         th:text="${contentPreviews.get(review.id)}">리뷰 내용...
                     </div>
                     <div class="flex items-center gap-4 text-xs text-stone-400">
                         <span th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}">2024-12-24 10:00</span>
