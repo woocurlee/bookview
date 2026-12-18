@@ -33,6 +33,17 @@ function hiResCover(url) {
     }
 }
 
+/**
+ * innerHTML에 넣을 일반 글자를 이스케이프한다.
+ */
+function escapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 function escapeAttr(value) {
     return String(value == null ? '' : value)
         .replace(/&/g, '&amp;')

@@ -105,6 +105,15 @@ class ReviewService(
 
     fun getReviews(pageable: Pageable): Page<Review> = reviewRepository.findByStatus(Status.ACTIVE, pageable)
 
+    /**
+     * 피드 카드 표기용: 리뷰별 본문 미리보기 (reviewId -> 서식과 링크가 없는 일반 글자).
+     * HTML이 아닌 글자이므로 화면에 넣을 때 반드시 이스케이프한다.
+     */
+    fun getContentPreviews(reviews: List<Review>): Map<String, String> =
+        reviews
+            .mapNotNull { review -> review.id?.let { it to HtmlSanitizer.toPlainText(review.content) } }
+            .toMap()
+
     fun updateReview(
         id: String,
         title: String,

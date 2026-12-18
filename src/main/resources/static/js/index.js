@@ -39,8 +39,9 @@ async function loadMoreReviews() {
         if (data.reviews && data.reviews.length > 0) {
             const container = document.getElementById('reviewsContainer');
             const commentCounts = data.commentCounts || {};
+            const contentPreviews = data.contentPreviews || {};
             data.reviews.forEach(review => {
-                const reviewCard = createReviewCard(review, commentCounts[review.id] || 0);
+                const reviewCard = createReviewCard(review, contentPreviews[review.id], commentCounts[review.id] || 0);
                 container.insertAdjacentHTML('beforeend', reviewCard);
             });
             currentPage++;
@@ -67,7 +68,7 @@ async function loadMoreReviews() {
     }
 }
 
-function createReviewCard(review, commentCount = 0) {
+function createReviewCard(review, contentPreview, commentCount = 0) {
     const thumbnail = review.bookThumbnail
         ? coverImgTag(review.bookThumbnail, 'w-full h-36 sm:w-auto sm:h-48 object-cover rounded-lg sm:flex-shrink-0', '책 표지')
         : '';
@@ -90,7 +91,7 @@ function createReviewCard(review, commentCount = 0) {
                     </div>
                     <div class="text-yellow-400 mb-2.5">${stars}</div>
                     ${quote}
-                    <div class="text-gray-700 leading-relaxed mb-2.5 overflow-hidden line-clamp-3">${review.content}</div>
+                    <div class="text-gray-700 leading-relaxed mb-2.5 overflow-hidden line-clamp-3">${escapeHtml(contentPreview)}</div>
                     <div class="flex items-center gap-4 text-xs text-gray-400">
                         <span>${formatDate(review.createdAt)}</span>
                         ${review.likeCount > 0 ? `<span class="flex items-center gap-1 text-red-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-current" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg><span>${review.likeCount}</span></span>` : ''}

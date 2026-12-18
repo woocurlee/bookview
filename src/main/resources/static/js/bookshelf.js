@@ -970,11 +970,3 @@ function shortDate(isoDate) {
     // 'YYYY-MM-DD' -> 'YYYY.MM.DD'
     return isoDate.replace(/-/g, '.');
 }
-
-function escapeHtml(str) {
-    return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
