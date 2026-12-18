@@ -9,7 +9,10 @@ const editor = new Editor({
     extensions: [
         StarterKit.configure({
             heading: { levels: [1, 2, 3] },
-            horizontalRule: false
+            horizontalRule: false,
+            // 책 리뷰에는 코드 서식이 필요 없어 버튼·단축키·마크다운 입력을 모두 막는다
+            code: false,
+            codeBlock: false
         }),
         Link.configure({ openOnClick: false, autolink: true }),
         Placeholder.configure({ placeholder: '책을 읽으며 느낀 점을 자유롭게 작성해보세요...' })
@@ -38,8 +41,6 @@ function runCmd(c) {
         case 'italic': chain.toggleItalic().run(); break
         case 'strike': chain.toggleStrike().run(); break
         case 'blockquote': chain.toggleBlockquote().run(); break
-        case 'code': chain.toggleCode().run(); break
-        case 'codeBlock': chain.toggleCodeBlock().run(); break
         case 'link': setLink(); break
     }
 }
@@ -62,7 +63,7 @@ function setActive(cmd, on) {
 }
 
 function refresh() {
-    ['bold', 'italic', 'strike', 'code', 'codeBlock', 'blockquote'].forEach(s => setActive(s, editor.isActive(s)))
+    ['bold', 'italic', 'strike', 'blockquote'].forEach(s => setActive(s, editor.isActive(s)))
     setActive('h1', editor.isActive('heading', { level: 1 }))
     setActive('h2', editor.isActive('heading', { level: 2 }))
     setActive('h3', editor.isActive('heading', { level: 3 }))
