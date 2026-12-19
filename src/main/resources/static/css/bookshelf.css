@@ -1,65 +1,57 @@
-/* 읽은 책 - 달력/책장 뷰 (따뜻한 일러스트 톤). 모든 규칙은 #panelShelf로 스코프한다. */
+/* 달력과 책장은 공통 테마를 사용하고 표지가 없는 책에만 별도 색상을 준다. */
 #panelShelf {
-  /* 책장 정면 책 크기. bookshelf.js가 이 값으로 한 줄 권수를 계산한다. */
   --bs-book-w: 74px;
   --bs-book-h: 108px;
-  --edge: #4c3b2e;
-  --scene-1: #f5ead1;
-  --scene-2: #ecdcbb;
-  --scene-glow: rgba(255, 244, 214, 0.9);
-  --wood-1: #cba274;
-  --wood-2: #b98a54;
-  --paper: #fbf3df;
-  --cal-cell: rgba(255, 255, 255, 0.42);
-  --cal-line: rgba(76, 59, 46, 0.16);
-  --cal-ink: #5a4632;
-  --bs-accent: #f59e0b;
-  --bs-accent-strong: #d97706;
+  --edge: var(--ink);
+  --paper: var(--tint);
+  --cal-cell: var(--surface);
+  --cal-line: var(--line);
+  --cal-ink: var(--muted);
+  --bs-accent: var(--accent);
+  --bs-accent-strong: var(--accent-hover);
 }
 
 /* ── 툴바 (제목 · 뷰 토글 · 책 추가) ── */
 #panelShelf .bs-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-#panelShelf .bs-h2 { font-size: 1.25rem; font-weight: 800; color: #292524; margin: 0; }
-#panelShelf .bs-badge { font-size: 12px; font-weight: 700; color: var(--bs-accent-strong); background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+#panelShelf .bs-h2 { font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: 0; }
+#panelShelf .bs-badge { font-size: 12px; font-weight: 700; color: var(--bs-accent-strong); background: var(--tint); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 #panelShelf .bs-toolbar .spacer { flex: 1 1 20px; }
-#panelShelf .bs-seg { display: inline-flex; background: #f4f1ec; border: 1px solid #e7e2da; border-radius: 10px; padding: 3px; gap: 2px; }
+#panelShelf .bs-seg { display: inline-flex; background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius); padding: 3px; gap: 2px; }
 #panelShelf .bs-seg.hidden { display: none; }
-#panelShelf .bs-seg-btn { appearance: none; border: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; color: #78716c; background: none; padding: 6px 15px; border-radius: 7px; }
-#panelShelf .bs-seg-btn.on { background: #fff; color: #292524; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
-#panelShelf .bs-add { appearance: none; border: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.875rem; background: var(--bs-accent); color: #fff; padding: 9px 16px; border-radius: 8px; white-space: nowrap; transition: background 0.15s; }
+#panelShelf .bs-seg-btn { appearance: none; border: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; color: var(--muted); background: none; padding: 6px 15px; border-radius: var(--radius); }
+#panelShelf .bs-seg-btn.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+#panelShelf .bs-add { appearance: none; border: none; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.875rem; background: var(--bs-accent); color: var(--surface); padding: 9px 16px; border-radius: var(--radius); white-space: nowrap; transition: background 0.15s; }
 #panelShelf .bs-add:hover { background: var(--bs-accent-strong); }
 
 /* ── 독서 통계 ── */
-#panelShelf .bs-stats { background: var(--paper); border: 1px solid var(--cal-line); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
+#panelShelf .bs-stats { background: var(--paper); border: 1px solid var(--cal-line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px; }
 #panelShelf .bs-stats.hidden { display: none; }
-#panelShelf .bs-stats-title { font-size: 1rem; font-weight: 800; color: #292524; margin: 0 0 12px; }
+#panelShelf .bs-stats-title { font-size: 1rem; font-weight: 800; color: var(--ink); margin: 0 0 12px; }
 #panelShelf .bs-stats-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-#panelShelf .bs-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 12px; padding: 10px 6px; }
-#panelShelf .bs-stat-num { font-size: 1.375rem; font-weight: 800; color: var(--bs-accent-strong); line-height: 1.2; white-space: nowrap; }
-#panelShelf .bs-stat-label { font-size: 12px; font-weight: 700; color: var(--cal-ink); }
+#panelShelf .bs-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
+#panelShelf .bs-stat-num { font-size: 1.375rem; font-weight: 800; color: var(--accent); line-height: 1.2; white-space: nowrap; }
+#panelShelf .bs-stat-label { order: -1; font-size: 14px; font-weight: 700; color: var(--cal-ink); }
 #panelShelf .bs-stats-sub { font-size: 12px; font-weight: 800; color: var(--edge); margin: 16px 0 8px; }
 #panelShelf .bs-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
 #panelShelf .bs-chart-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 #panelShelf .bs-chart-count { font-size: 11px; font-weight: 800; line-height: 14px; color: var(--cal-ink); }
 #panelShelf .bs-chart-track { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; max-width: 28px; height: 88px; border-bottom: 2px solid var(--cal-line); }
-#panelShelf .bs-chart-bar { width: 100%; height: calc(var(--ratio, 0) * 72px); background: var(--wood-1); border-radius: 4px 4px 0 0; }
+#panelShelf .bs-chart-bar { width: 100%; height: calc(var(--ratio, 0) * 72px); background: var(--chart); border-radius: 4px 4px 0 0; }
 #panelShelf .bs-chart-col.current .bs-chart-bar { background: var(--bs-accent); }
 #panelShelf .bs-chart-label { font-size: 10px; color: var(--cal-ink); white-space: nowrap; }
 #panelShelf .bs-chart-col.current .bs-chart-label { font-weight: 800; color: var(--bs-accent-strong); }
 #panelShelf .bs-years { display: flex; flex-wrap: wrap; gap: 6px; }
-#panelShelf .bs-stats-hint { font-weight: 600; opacity: 0.7; }
+#panelShelf .bs-stats-hint { font-weight: 600; opacity: 1; }
 #panelShelf .bs-year { appearance: none; font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--cal-ink); background: var(--cal-cell); border: 1px solid var(--cal-line); border-radius: 999px; padding: 6px 12px; }
 #panelShelf .bs-year:hover { border-color: var(--bs-accent); }
-#panelShelf .bs-year[aria-pressed="true"] { background: var(--bs-accent); border-color: var(--bs-accent); color: #fff; }
+#panelShelf .bs-year[aria-pressed="true"] { background: var(--bs-accent); border-color: var(--bs-accent); color: var(--surface); }
 @media (max-width: 480px) {
   #panelShelf .bs-stats { padding: 14px; }
   #panelShelf .bs-stat-num { font-size: 1.125rem; }
   #panelShelf .bs-chart-unit { display: none; }
 }
 
-/* ── 공통 따뜻한 배경 ── */
-#panelShelf .bs-scene { position: relative; border-radius: 16px; overflow: hidden; padding: 20px;
-  background: radial-gradient(120% 90% at 85% 0%, var(--scene-glow), transparent 55%), linear-gradient(var(--scene-1), var(--scene-2)); }
+#panelShelf .bs-scene { position: relative; padding-block: 12px; }
 
 /* ── 책 색 팔레트 (--f: 표지색, --tk: 글자색) ── */
 #panelShelf .f-terra { --f: #cf7350; --tk: #fbeee4; }
@@ -90,10 +82,10 @@
 #panelShelf .bs-cal-label { font-size: 15px; font-weight: 800; color: var(--edge); min-width: 120px; text-align: center; }
 #panelShelf .bs-cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
 #panelShelf .bs-cal-week div { text-align: center; font-size: 11px; font-weight: 800; color: var(--cal-ink); }
-#panelShelf .bs-cal-week .sun { color: #c96a4c; }
-#panelShelf .bs-cal-week .sat { color: #6d84a8; }
+#panelShelf .bs-cal-week .sun { color: var(--sunday); }
+#panelShelf .bs-cal-week .sat { color: var(--accent); }
 #panelShelf .bs-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-#panelShelf .bs-cell { aspect-ratio: 1 / 1; border: 1.5px solid var(--cal-line); border-radius: 9px; background: var(--cal-cell); position: relative; }
+#panelShelf .bs-cell { aspect-ratio: 1 / 1; border: 1.5px solid var(--cal-line); border-radius: var(--radius); background: var(--cal-cell); position: relative; }
 #panelShelf .bs-cell.empty { border: none; background: none; }
 #panelShelf .bs-cell.has { cursor: pointer; }
 #panelShelf .bs-cell .dn { position: absolute; top: 4px; left: 7px; font-size: 10px; font-weight: 700; color: var(--cal-ink); opacity: 0.8; }
@@ -104,65 +96,129 @@
 #panelShelf .bs-cell .mini::before { content: ""; position: absolute; top: 6%; left: -1.5px; right: -1.5px; height: 8%; background: linear-gradient(#f3ecdc, #e3d6bd); border-radius: 2px 2px 0 0; }
 #panelShelf .bs-cell.has:hover .mini { box-shadow: 0 5px 7px -3px rgba(50, 32, 14, 0.6); }
 /* +N 배지: 미니 책의 우상단 모서리에 부착 (책이 날짜 숫자보다 아래라 충돌 없음) */
-#panelShelf .bs-cell .mini .plus { position: absolute; top: -8px; right: -8px; font-size: 9px; font-weight: 800; color: #fff; background: var(--edge); border: 1.5px solid #f4ecda; border-radius: 999px; min-width: 15px; text-align: center; padding: 0 3px; line-height: 1.55; }
+#panelShelf .bs-cell .mini .plus { position: absolute; top: -8px; right: -8px; font-size: 9px; font-weight: 800; color: var(--surface); background: var(--edge); border: 1.5px solid #f4ecda; border-radius: 999px; min-width: 15px; text-align: center; padding: 0 3px; line-height: 1.55; }
 
 /* ── 책장 ── */
-#panelShelf .bs-shelf { position: relative; }
-#panelShelf .bs-shelf + .bs-shelf { margin-top: 20px; }
-#panelShelf .bs-shelf-label { display: inline-flex; align-items: center; gap: 7px; margin: 20px 0 -6px 4px;
-  font-size: 12px; font-weight: 800; color: var(--edge); background: var(--paper); border-radius: 999px; padding: 3px 12px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06); }
-#panelShelf .bs-shelf-label:first-child { margin-top: 0; }
-#panelShelf .bs-shelf-label .n { font-weight: 700; opacity: 0.6; }
-#panelShelf .bs-shelf-label.now { background: #f4c470; }
-#panelShelf .bs-books { display: flex; align-items: flex-end; gap: 7px; padding: 26px 4px 0; min-height: 134px; }
-#panelShelf .bs-year-empty { text-align: center; color: var(--edge); margin: 0; padding: 32px 0; }
-#panelShelf .bs-plank { height: 12px; margin: 0; border-radius: 3px; background: linear-gradient(var(--wood-1), var(--wood-2)); border: 2px solid var(--edge); box-shadow: 0 7px 12px -7px rgba(50, 32, 14, 0.4); position: relative; }
-#panelShelf .bs-plank::after { content: ""; position: absolute; left: 8px; right: 8px; top: 2px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+#panelShelf .bs-shelf + .bs-shelf { margin-top: 28px; }
+#panelShelf .bs-shelf-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+#panelShelf .bs-shelf-label .n { font-size: 13px; font-weight: 500; color: var(--muted); }
+#panelShelf .bs-shelf-label.now { color: var(--accent); }
 
+#panelShelf .bs-books {
+  --inset: 22px;
+  --plank: 14px;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: 18px;
+  padding-inline: var(--inset);
+  border: 10px solid var(--shelf-rim);
+  border-bottom: none;
+  border-radius: 7px 7px 3px 3px;
+  background: var(--shelf-back);
+  box-shadow: inset 0 6px 14px var(--shelf-shadow), 0 5px 8px -4px var(--shelf-shadow);
+}
+#panelShelf .bs-slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  padding-block: 28px var(--plank);
+}
+/* 행 첫 칸의 선반은 책 수와 관계없이 뒤판 폭 전체를 채운다. */
+#panelShelf .bs-slot:nth-child(8n + 1)::after {
+  content: "";
+}
+#panelShelf .bs-slot::after {
+  position: absolute;
+  pointer-events: none;
+  left: calc(-1 * var(--inset));
+  bottom: 0;
+  width: calc(100cqw + 2 * var(--inset));
+  height: var(--plank);
+  background: var(--shelf-face);
+  border-top: 1px solid #ffffff70;
+  box-shadow: 0 -5px 8px -3px var(--shelf-shadow), 0 7px 9px -3px var(--shelf-shadow);
+}
+@media (max-width: 768px) {
+  #panelShelf .bs-books {
+    --inset: 12px;
+    --plank: 11px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 12px;
+    border-width: 6px;
+  }
+  #panelShelf .bs-slot { padding-top: 22px; }
+  #panelShelf .bs-slot:nth-child(4n + 1)::after { content: ""; }
+}
+
+/* 밝은 참나무 책장 */
+#panelShelf .bs-books {
+  --shelf-face: repeating-linear-gradient(1deg, transparent 0 3px, #9959171a 4px, transparent 6px), linear-gradient(#f7deb9, #d5aa78 28%, #deb888 82%, #b58554);
+  --shelf-back: repeating-linear-gradient(92deg, #a2632310 0 1px, transparent 1px 26px, #b4753910 27px, transparent 30px 59px), #f6ead8;
+  --shelf-rim: #dbb786;
+  --shelf-shadow: rgb(94 54 17 / 24%);
+}
+#panelShelf .bs-year-empty { text-align: center; color: var(--edge); margin: 0; padding: 32px 0; }
 /* 읽는 중 책갈피 */
 #panelShelf .mark { position: absolute; top: -8px; left: 8px; width: 9px; height: 20px; background: var(--bs-accent); border: 2px solid var(--edge); border-radius: 2px 2px 0 0; z-index: 3; }
 
 /* 재독 띠(N회독). 표지 윗부분의 제목을 가리지 않도록 책 하단에 붙인다. */
-#panelShelf .reread { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; color: #fff; background: rgba(28, 25, 23, 0.78); border-radius: 0 0 3px 2px; white-space: nowrap; pointer-events: none; }
+#panelShelf .reread { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; font-size: 9px; font-weight: 700; line-height: 15px; text-align: center; color: var(--surface); background: rgba(28, 25, 23, 0.78); border-radius: 0 0 3px 2px; white-space: nowrap; pointer-events: none; }
 /* 표지 없는 책은 띠가 저자명을 가리지 않도록 저자명을 올린다 */
 #panelShelf .bs-bkf:has(.reread) .ca { bottom: 19px; }
 
 /* 정면 책 */
-#panelShelf .bs-bkf { flex: 0 0 auto; position: relative; width: var(--bs-book-w); height: var(--bs-book-h); background: var(--f);
-  border: 2px solid var(--edge); border-radius: 4px 6px 6px 4px; cursor: pointer; margin: 0 3px; padding: 0;
-  box-shadow: 0 8px 12px -7px rgba(50, 32, 14, 0.45); transition: transform 0.16s ease; }
-#panelShelf .bs-bkf:hover { transform: translateY(-9px); }
+#panelShelf .bs-bkf {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  background: var(--f);
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: var(--cover-shadow);
+  transition: filter 0.16s ease;
+}
+#panelShelf .bs-slot .bs-bkf {
+  box-shadow: inset 1px 0 1px #ffffff60, 4px 0 5px #1c243136, 0 1px 2px #1c243166;
+  border-radius: 2px 3px 0 0;
+  z-index: 1;
+}
+#panelShelf .bs-bkf:hover { filter: brightness(1.08); }
 #panelShelf .bs-bkf:not(.has-cover)::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; border-left: 2px solid var(--edge); opacity: 0.5; }
-#panelShelf .bs-bkf .ct { position: absolute; top: 13px; left: 12px; right: 9px; font-size: 11px; font-weight: 800; color: var(--tk); line-height: 1.2; text-align: left; }
-#panelShelf .bs-bkf .ca { position: absolute; bottom: 11px; left: 12px; right: 9px; font-size: 8.5px; font-weight: 600; color: var(--tk); opacity: 0.72; text-align: left; }
-
-/* 화분 소품 */
-#panelShelf .bs-plant { flex: 0 0 auto; align-self: flex-end; position: relative; width: 46px; height: 74px; margin-left: 8px; }
-#panelShelf .bs-plant .pot { position: absolute; bottom: 0; left: 8px; right: 8px; height: 30px; background: #c98a5a; border: 2px solid var(--edge); border-radius: 3px 3px 7px 7px; }
-#panelShelf .bs-plant .pot::after { content: ""; position: absolute; left: -2px; right: -2px; top: 6px; border-top: 2px solid var(--edge); }
-#panelShelf .bs-plant .leaf { position: absolute; width: 20px; height: 30px; border: 2px solid var(--edge); border-radius: 60% 60% 60% 60% / 80% 80% 40% 40%; bottom: 26px; }
-#panelShelf .bs-plant .l1 { left: 4px; transform: rotate(-24deg); background: #8fae7a; }
-#panelShelf .bs-plant .l2 { right: 4px; transform: rotate(24deg); background: #7fa06b; }
-#panelShelf .bs-plant .l3 { left: 13px; bottom: 34px; background: #9cba86; }
+#panelShelf .bs-bkf .ct { position: absolute; top: 12%; left: 15%; right: 8%; max-height: 48%; overflow: hidden; font-size: 11px; font-weight: 800; color: var(--tk); line-height: 1.2; text-align: left; }
+#panelShelf .bs-bkf .ca { position: absolute; bottom: 10%; left: 15%; right: 8%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 8.5px; font-weight: 600; color: var(--tk); opacity: 0.72; text-align: left; }
 
 /* ── 표지: 색 일러스트 위에 표지 레이어를 덮는다 (실패 시 레이어만 제거되어 일러스트로 복귀) ── */
 #panelShelf .bs-cover { position: absolute; inset: 0; z-index: 1; display: block; overflow: hidden; border-radius: inherit; }
 #panelShelf .bs-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* 책: 테두리 없이 그림자로 띄우고, --cover-ratio(실제 표지 비율)로 크기를 맞춰 표지 전체를 보여준다 */
-#panelShelf .bs-bkf.has-cover, #panelShelf .bs-mini-faced.has-cover { border: 0; border-radius: 2px 3px 3px 2px; background: none; aspect-ratio: var(--cover-ratio, 5 / 7); box-shadow: 0 1px 2px rgba(50, 32, 14, 0.28), 0 7px 10px -5px rgba(50, 32, 14, 0.42); }
-#panelShelf .bs-bkf.has-cover { width: min(var(--bs-book-w), calc(var(--bs-book-h) * var(--cover-ratio, 0.685))); height: auto; }
-/* 제본선 음영 + 밝은 표지가 배경에 묻히지 않게 하는 옅은 외곽 */
-#panelShelf .bs-bkf .bs-cover::after, #panelShelf .bs-mini-faced .bs-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.1) 3%, rgba(0, 0, 0, 0.06) 6%, rgba(0, 0, 0, 0) 10%); box-shadow: inset 0 0 0 1px rgba(50, 32, 14, 0.08); }
+#panelShelf .bs-bkf.has-cover, #panelShelf .bs-mini-faced.has-cover {
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  aspect-ratio: var(--cover-ratio, 5 / 7);
+  box-shadow: var(--cover-shadow);
+}
+#panelShelf .bs-bkf.has-cover { width: min(100%, calc(144% * var(--cover-ratio, 0.695))); justify-self: center; }
 
 /* 달력 표지 모자이크: 표지 비율에 맞춰 칸을 세로로 늘린다 */
 #panelShelf .bs-cell { aspect-ratio: 3 / 4; }
 #panelShelf .bs-cell.cover-cell { border-color: transparent; background: none; }
-#panelShelf .bs-mosaic { position: absolute; inset: 0; display: grid; gap: 1px; overflow: hidden; border-radius: 7px; }
+#panelShelf .bs-mosaic { position: absolute; inset: 0; display: grid; gap: 1px; overflow: hidden; border-radius: var(--radius); }
 #panelShelf .bs-mosaic.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #panelShelf .bs-mosaic.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 #panelShelf .bs-tile { position: relative; display: block; min-width: 0; min-height: 0; background: var(--f); }
-#panelShelf .bs-cell.cover-cell .dn { z-index: 2; top: 3px; left: 3px; min-width: 16px; padding: 0 3px; text-align: center; line-height: 16px; color: #fff; background: rgba(41, 37, 36, 0.62); border-radius: 5px; opacity: 1; }
-#panelShelf .bs-count { position: absolute; z-index: 2; right: 3px; bottom: 3px; min-width: 18px; padding: 0 4px; text-align: center; font-size: 11px; font-weight: 800; line-height: 18px; color: #292524; background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+#panelShelf .bs-cell.cover-cell .dn { z-index: 2; top: 3px; left: 3px; min-width: 16px; padding: 0 3px; text-align: center; line-height: 16px; color: var(--surface); background: var(--ink); border-radius: 5px; opacity: 1; }
+#panelShelf .bs-count { position: absolute; z-index: 2; right: 3px; bottom: 3px; min-width: 18px; padding: 0 4px; text-align: center; font-size: 11px; font-weight: 800; line-height: 18px; color: var(--ink); background: var(--surface); border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 #panelShelf .bs-cell.cover-cell:hover .bs-mosaic { outline: 2px solid var(--bs-accent); outline-offset: 1px; }
 
 /* 빈 상태 */

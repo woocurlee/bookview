@@ -19,20 +19,20 @@
     .review-content h2 { font-size: 1.35em; }
     .review-content h3 { font-size: 1.15em; }
     .review-content blockquote {
-        border-left: 3px solid #d6d3d1;
+        border-left: 3px solid var(--line);
         padding-left: 12px;
-        color: #57534e;
+        color: var(--muted);
     }
     .review-content pre {
-        background: #1e1e1e;
-        color: #eee;
+        background: var(--ink);
+        color: var(--surface);
         padding: 12px;
         border-radius: 8px;
         overflow-x: auto;
         font-size: 0.9em;
     }
     .review-content code {
-        background: #efeeec;
+        background: var(--tint);
         padding: 1px 5px;
         border-radius: 4px;
         font-size: 0.9em;
@@ -43,7 +43,7 @@
         color: inherit;
     }
     .review-content a {
-        color: #b45309;
+        color: var(--accent);
         text-decoration: underline;
     }
     .review-content ul { list-style: disc; padding-left: 1.5em; }
@@ -53,14 +53,14 @@
         content: "\00a0";
     }
 </style>
-<body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
+<body class="bg-white min-h-screen">
     <header th:replace="~{layout :: header}"></header>
 
     <div class="max-w-3xl mx-auto px-4 py-5">
 
         <!-- 상단 네비게이션 -->
         <div class="flex justify-between items-center mb-4">
-            <a href="/" class="text-stone-600 hover:text-stone-900 transition-colors">
+            <a href="/reviews" id="reviewBack" aria-label="뒤로 가기" class="text-stone-600 hover:text-stone-900 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
@@ -103,28 +103,28 @@
         </div>
 
         <!-- 메인 카드 -->
-        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="paper panel bg-white overflow-hidden">
 
             <!-- 책 정보 히어로 -->
-            <div class="bg-stone-800 p-6 md:p-8">
+            <div class="border-b border-stone-200 p-4 md:px-10">
                 <div class="flex gap-5 items-start">
                     <img th:src="${@coverImage.hiRes(review.bookThumbnail)}"
                          th:data-fallback="${review.bookThumbnail}"
                          alt="책 표지"
                          th:if="${review.bookThumbnail != null && !review.bookThumbnail.isEmpty()}"
-                         class="w-28 h-40 md:w-32 md:h-44 object-cover rounded-lg shadow-2xl flex-shrink-0 ring-1 ring-white/10">
+                         class="w-14 h-20 object-cover rounded-lg shadow-2xl flex-shrink-0 ring-1 ring-white/10">
                     <div class="flex flex-col justify-center gap-2 min-w-0 pt-1">
-                        <div class="text-lg md:text-xl font-bold text-white leading-snug" th:text="${review.bookTitle}">책 제목</div>
-                        <div class="text-sm text-stone-300" th:text="${review.bookAuthor}">저자</div>
-                        <div class="text-yellow-400 text-2xl mt-1" th:with="stars=${review.rating < 1 ? 1 : (review.rating > 5 ? 5 : review.rating)}">
-                            <span th:each="i : ${#numbers.sequence(1, stars)}">★</span><span class="text-stone-600" th:if="${stars < 5}" th:each="i : ${#numbers.sequence(stars + 1, 5)}">★</span>
+                        <div class="text-lg md:text-xl font-bold text-stone-900 leading-snug" th:text="${review.bookTitle}">책 제목</div>
+                        <div class="text-sm text-stone-600" th:text="${review.bookAuthor}">저자</div>
+                        <div class="detail-rating text-yellow-400 text-base mt-1" th:with="stars=${review.rating < 1 ? 1 : (review.rating > 5 ? 5 : review.rating)}">
+                            <span th:each="i : ${#numbers.sequence(1, stars)}">★</span><span class="text-stone-300" th:if="${stars < 5}" th:each="i : ${#numbers.sequence(stars + 1, 5)}">★</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- 콘텐츠 영역 -->
-            <div class="p-6 md:p-8">
+            <div class="p-4 md:p-10">
 
                 <!-- 작성자 + 좋아요 -->
                 <div class="flex items-center justify-between mb-6">
@@ -142,7 +142,7 @@
                             th:data-liked="${hasLiked}"
                             th:data-is-author="${user != null && user.googleId == review.userId}"
                             th:data-logged-in="${user != null}"
-                            th:classappend="${hasLiked} ? 'text-red-500' : 'text-stone-300'"
+                            th:classappend="${hasLiked} ? 'text-red-500' : 'text-gray-400'"
                             class="flex items-center gap-1.5 text-sm transition-all hover:text-red-500 hover:scale-105">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" th:classappend="${hasLiked} ? 'fill-current' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -156,8 +156,8 @@
 
                 <!-- 명언 -->
                 <div th:if="${review.quote != null && !review.quote.isEmpty()}"
-                     class="relative mb-6 pl-5 py-3 border-l-4 border-amber-400 bg-amber-50 rounded-r-lg">
-                    <p class="text-stone-700 italic text-base" th:text="${review.quote}">명언</p>
+                     class="review-quote">
+                    <p th:text="${review.quote}">명언</p>
                 </div>
 
                 <!-- 리뷰 내용 -->

@@ -3,6 +3,7 @@ const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
         }
     });
 }, {
@@ -15,6 +16,6 @@ document.querySelectorAll('.fade-in').forEach(el => {
 });
 
 // Hero 섹션은 즉시 표시
-document.querySelectorAll('.bg-gradient-to-br .fade-in').forEach(el => {
+document.querySelectorAll('.landing-hero .fade-in').forEach(el => {
     el.classList.add('visible');
 });

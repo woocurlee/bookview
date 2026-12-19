@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('마이페이지 - BookView')}"></head>
-<body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
+<body class="bg-white min-h-screen">
     <header th:replace="~{layout :: header}"></header>
 
     <div class="max-w-7xl mx-auto px-5 py-5">
         <!-- 프로필 카드 -->
-        <div class="bg-white rounded-xl p-6 md:p-8 mb-6 shadow-md">
+        <div class="panel bg-white p-5 md:p-8 mb-6 shadow-md">
             <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
                 <img src="/images/default-avatar.svg" th:alt="${user.nickname + '의 프로필 사진'}" class="w-20 h-20 md:w-24 md:h-24 rounded-full ring-4 ring-amber-200">
                 <div class="flex-1 text-center md:text-left">
@@ -23,46 +23,42 @@
             </div>
 
             <!-- 통계 -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-amber-50 border border-amber-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">📚</div>
+            <div class="profile-stats">
+                <div class="text-center">
                     <div class="text-2xl font-bold text-amber-600" th:text="${myReviews.size()}">0</div>
                     <div class="text-stone-600 text-sm">작성한 리뷰</div>
                 </div>
-                <div class="bg-blue-50 border border-blue-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">⭐</div>
+                <div class="text-center">
                     <div class="text-2xl font-bold text-blue-600" th:text="${avgRating}">0.0</div>
                     <div class="text-stone-600 text-sm">평균 별점</div>
                 </div>
-                <div class="bg-stone-50 border border-stone-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">📖</div>
-                    <div class="text-2xl font-bold text-stone-700" th:text="${myReviews.size()}">0</div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-amber-600" th:text="${myReviews.size()}">0</div>
                     <div class="text-stone-600 text-sm">읽은 책</div>
                 </div>
             </div>
         </div>
 
         <!-- 내가 쓴 리뷰 -->
-        <div class="bg-white rounded-xl p-6 md:p-8 shadow-md">
+        <div class="panel bg-white p-5 md:p-8 shadow-md">
             <h2 class="text-xl md:text-2xl font-bold text-stone-800 mb-6">📝 내가 쓴 리뷰</h2>
 
             <div th:if="${myReviews != null && !myReviews.isEmpty()}">
-                <!-- 인스타그램 스타일 그리드 -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 md:gap-2">
+                <!-- 리뷰 목록 -->
+                <div class="profile-reviews">
                     <a th:each="review : ${myReviews}"
                        th:href="@{/r/{reviewNo}(reviewNo=${review.reviewNo})}"
-                       class="relative aspect-square group cursor-pointer overflow-hidden rounded-lg shadow block">
+                       class="profile-review">
                         <!-- 책 썸네일 -->
                         <img th:src="${@coverImage.hiRes(review.bookThumbnail)}"
                              th:data-fallback="${review.bookThumbnail}"
                              alt="책 표지"
                              th:if="${review.bookThumbnail != null && !review.bookThumbnail.isEmpty()}"
-                             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                             class="profile-cover">
 
-                        <!-- 호버 오버레이 -->
-                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
-                            <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center p-4">
-                                <h3 class="text-white font-bold text-sm md:text-base mb-2" th:text="${review.title}">제목</h3>
+                        <div class="min-w-0 flex-1">
+                            <div class="space-y-1">
+                                <h3 class="font-bold text-sm md:text-base line-clamp-2" th:text="${review.title}">제목</h3>
                                 <div class="text-yellow-400 text-xs md:text-sm">
                                     <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span><span th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">☆</span>
                                 </div>

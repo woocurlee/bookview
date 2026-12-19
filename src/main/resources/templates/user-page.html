@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${profileUser.nickname + ' - BookView'})}"></head>
-<body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
+<body class="bg-white min-h-screen">
     <!-- 탭 초기 상태를 페인트 전에 확정 (리뷰↔읽은책 깜빡임 방지, Tailwind 비동기 로딩과 무관) -->
     <style>
         #panelShelf { display: none; }
         html.__view-shelf #panelReviews { display: none; }
         html.__view-shelf #panelShelf { display: block; }
-        html.__view-shelf #tabReviewsBtn { color: #a8a29e; border-bottom-color: transparent; }
-        html.__view-shelf #tabShelfBtn { color: #292524; border-bottom-color: #f59e0b; }
+        html.__view-shelf #tabReviewsBtn { color: var(--muted); border-bottom-color: transparent; }
+        html.__view-shelf #tabShelfBtn { color: var(--ink); border-bottom-color: var(--accent); }
     </style>
     <script src="/js/shelf-view-init.js"></script>
     <header th:replace="~{layout :: header}"></header>
 
     <div class="max-w-7xl mx-auto px-5 py-5">
         <!-- 프로필 카드 -->
-        <div class="bg-white rounded-xl p-6 md:p-8 mb-6 shadow-md">
+        <div class="panel bg-white p-5 md:p-8 mb-6 shadow-md">
             <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
                 <img src="/images/default-avatar.svg" th:alt="${profileUser.nickname + '의 프로필 사진'}" class="w-20 h-20 md:w-24 md:h-24 rounded-full">
                 <!-- 긴 닉네임은 한 줄로 줄이고(…), 긴 이메일은 줄바꿈한다 -->
@@ -36,20 +36,17 @@
             </div>
 
             <!-- 통계 -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-amber-50 border border-amber-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">📚</div>
+            <div class="profile-stats">
+                <div class="text-center">
                     <div class="text-2xl font-bold text-amber-600" th:text="${reviews.size()}">0</div>
                     <div class="text-stone-600 text-sm">작성한 리뷰</div>
                 </div>
-                <div class="bg-blue-50 border border-blue-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">⭐</div>
+                <div class="text-center">
                     <div class="text-2xl font-bold text-blue-600" th:text="${avgRating}">0.0</div>
                     <div class="text-stone-600 text-sm">평균 별점</div>
                 </div>
-                <div class="bg-stone-50 border border-stone-200 p-5 md:p-6 rounded-xl text-center">
-                    <div class="text-3xl mb-2">📖</div>
-                    <div id="readBooksCount" class="text-2xl font-bold text-stone-700" th:text="${readBooksCount}">0</div>
+                <div class="text-center">
+                    <div id="readBooksCount" class="text-2xl font-bold text-amber-600" th:text="${readBooksCount}">0</div>
                     <div class="text-stone-600 text-sm">읽은 책</div>
                 </div>
             </div>
@@ -97,7 +94,7 @@
         </div>
 
         <!-- 탭: 리뷰 / 읽은 책 -->
-        <div class="bg-white rounded-xl p-6 md:p-8 shadow-md">
+        <div class="panel bg-white p-5 md:p-8 shadow-md">
             <div class="flex gap-1 border-b border-stone-200 mb-6">
                 <button id="tabReviewsBtn" type="button" data-action="bs-tab" data-tab="reviews"
                     class="px-4 py-3 font-bold text-stone-800 border-b-2 border-amber-500 -mb-px transition-colors">📝 리뷰</button>
@@ -111,16 +108,16 @@
                 th:text="${isOwner} ? '📝 내가 쓴 리뷰' : '📝 ' + ${profileUser.nickname} + '의 리뷰'">📝 리뷰</h2>
 
             <div th:if="${reviews != null && !reviews.isEmpty()}">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 md:gap-2">
+                <div class="profile-reviews">
                     <a th:each="review : ${reviews}"
                        th:href="@{/r/{reviewNo}(reviewNo=${review.reviewNo})}"
-                       class="relative aspect-square group cursor-pointer overflow-hidden rounded-lg shadow block">
+                       class="profile-review">
                         <img th:src="${@coverImage.hiRes(review.bookThumbnail)}"
                              th:data-fallback="${review.bookThumbnail}"
                              alt="책 표지"
                              th:if="${review.bookThumbnail != null && !review.bookThumbnail.isEmpty()}"
                              th:classappend="${review.status.name() == 'BLOCK'} ? 'opacity-40' : ''"
-                             class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110">
+                             class="profile-cover">
                         <!-- 차단 오버레이 (본인에게만 표시) -->
                         <div th:if="${isOwner && review.status.name() == 'BLOCK'}"
                              class="absolute inset-0 flex flex-col items-center justify-center bg-black/65 rounded-lg backdrop-blur-[1px]">
@@ -130,9 +127,9 @@
                             <span class="text-white text-sm font-semibold tracking-wide">차단된 글</span>
                         </div>
                         <div th:unless="${isOwner && review.status.name() == 'BLOCK'}"
-                             class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
-                            <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center p-4">
-                                <h3 class="text-white font-bold text-sm md:text-base mb-2" th:text="${review.title}">제목</h3>
+                             class="min-w-0 flex-1">
+                            <div class="space-y-1">
+                                <h3 class="font-bold text-sm md:text-base line-clamp-2" th:text="${review.title}">제목</h3>
                                 <div class="text-yellow-400 text-xs md:text-sm" th:with="stars=${review.rating < 1 ? 1 : (review.rating > 5 ? 5 : review.rating)}">
                                     <span th:each="i : ${#numbers.sequence(1, stars)}">★</span><span th:if="${stars < 5}" th:each="i : ${#numbers.sequence(stars + 1, 5)}">☆</span>
                                 </div>

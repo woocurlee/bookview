@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.85; }
+.container { max-width: 800px; margin: auto; padding: 40px 20px; }
+header, h2 { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+h1 { font-size: clamp(24px, 5vw, 32px); margin-bottom: 8px; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+.effective-date { color: var(--muted); font-size: 14px; }
+section { margin-block: 36px; }
+a { color: var(--accent); }
+.highlight, .warning, .contact-info, th { background: var(--tint); }
+.highlight, .warning, .contact-info { padding: 16px; border-left: 3px solid var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 8px; text-align: left; }
+.back-link { display: inline-block; background: var(--accent); color: var(--surface); padding: 10px 20px; border-radius: var(--radius); text-decoration: none; }
+.back-link:hover { background: var(--accent-hover); }

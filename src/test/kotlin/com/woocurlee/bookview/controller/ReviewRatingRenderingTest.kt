@@ -12,6 +12,7 @@ import java.time.LocalDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.BDDMockito.given
@@ -64,7 +65,7 @@ class ReviewRatingRenderingTest {
         given(reviewRepository.findByStatus(Status.ACTIVE, pageable))
             .willReturn(PageImpl(listOf(review(rating)), pageable, 1))
 
-        val stars = starsIn(render("/reviews"), "a[href=/r/7] .text-yellow-400")
+        val stars = starsIn(render("/reviews"), "a[href=/r/7] .feed-rating")
 
         assertThat(stars).hasSize(5)
     }
@@ -86,9 +87,19 @@ class ReviewRatingRenderingTest {
         given(reviewRepository.findByReviewNoAndStatusIn(7, listOf(Status.ACTIVE, Status.BLOCK)))
             .willReturn(review(rating))
 
-        val stars = starsIn(render("/r/7"), ".text-yellow-400.text-2xl")
+        val stars = starsIn(render("/r/7"), ".detail-rating")
 
         assertThat(stars).hasSize(5)
+    }
+
+    @Test
+    fun `상세 뒤로 가기는 이전 기록이 없을 때 피드로 연결된다`() {
+        given(reviewRepository.findByReviewNoAndStatusIn(7, listOf(Status.ACTIVE, Status.BLOCK)))
+            .willReturn(review(5))
+
+        val back = Jsoup.parse(render("/r/7")).select("a#reviewBack[aria-label=뒤로 가기]")
+
+        assertThat(back.single().attr("href")).isEqualTo("/reviews")
     }
 
     /** 별 영역 안의 ★, ☆ 글자를 센다. */

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
@@ -28,7 +30,10 @@
     <meta name="twitter:description" th:content="${metaDescription ?: 'BookView - 책 리뷰를 공유하는 플랫폼.'}">
     <meta name="twitter:image" th:content="${ogImage ?: (baseUrl + '/images/bookview-og.png')}">
 
+    <link rel="stylesheet" href="/fonts/noto-sans-kr/subsets.css">
+    <link rel="stylesheet" href="/css/theme.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/js/theme.js"></script>
     <!-- 표지 이미지보다 먼저 폴백 리스너를 등록해야 하므로 head에서 로드 -->
     <script src="/js/cover-fallback.js"></script>
 
@@ -39,14 +44,14 @@
     </th:block>
 </head>
 
-<header th:fragment="header" class="bg-white shadow-md mb-8 relative z-30">
+<header th:fragment="header" class="site-header bg-white mb-6 relative z-30">
     <div class="max-w-7xl mx-auto px-5 py-5">
         <div class="flex justify-between items-center">
             <button data-action="menu-toggle" aria-label="메뉴 열기" class="lg:hidden text-3xl text-stone-900 focus:outline-none z-50 relative">
                 ☰
             </button>
             <a href="/" class="no-underline lg:block absolute left-1/2 transform -translate-x-1/2 lg:static lg:transform-none">
-                <img src="/images/bookview-logo.png" alt="BookView" class="h-14">
+                <img class="brand" src="/images/brand/logo.svg" alt="북뷰" width="104" height="40">
             </a>
             <div class="hidden lg:flex items-center gap-4">
                 <div th:if="${user != null}">
@@ -57,12 +62,12 @@
                         <a href="/reviews" class="px-4 py-2.5 text-stone-600 hover:text-stone-900 font-semibold transition-colors">
                             📋 피드
                         </a>
-                        <a href="/write-review" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 font-semibold">
+                        <a href="/write-review" class="nav-compose px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 font-semibold">
                             ✏️ 리뷰 작성
                         </a>
                         <a th:href="@{/u/{nickname}(nickname=${user.nickname})}" class="flex items-center gap-3 px-4 py-2 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors cursor-pointer">
                             <img src="/images/default-avatar.svg" th:alt="${user.nickname + '의 프로필 사진'}" class="w-9 h-9 rounded-full ">
-                            <span th:text="${user.nickname}" class="font-semibold text-stone-700">사용자</span>
+                            <span th:text="${user.nickname}" class="max-w-36 truncate font-semibold text-stone-700">사용자</span>
                         </a>
                         <button data-action="menu-logout-open" class="px-5 py-2.5 text-stone-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all font-semibold">
                             로그아웃
@@ -159,7 +164,7 @@
     <div class="max-w-7xl mx-auto px-5">
         <div class="flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="text-center md:text-left">
-                <img src="/images/bookview-logo.png" alt="BookView" class="h-10 mb-2">
+                <img class="brand" src="/images/brand/logo.svg" alt="북뷰" width="104" height="40">
                 <p class="text-stone-600 text-sm">책 리뷰를 공유하는 플랫폼</p>
             </div>
 

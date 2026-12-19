@@ -12,7 +12,6 @@ let bsSelectedBook = null;   // 추가 모달에서 선택한 책
 let bsEditingEntry = null;   // 상세/편집 모달에서 다루는 항목
 
 let bsCurrentView = 'calendar'; // 'calendar' | 'shelf'
-let bsResizeTimer = null;
 let bsYear = null;      // 선택한 연도 (null이면 전체)
 let bsYearTabs = [];    // 서버가 집계한 연도별 권수 (ReadingStats.yearTabs)
 const BS_VIEW_KEY = 'bookview.shelfView';
@@ -44,7 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderReadingStats(parseDataIsland('readingStatsData'));
     renderShelf();
-    window.addEventListener('resize', bsOnResize);
     bindShelfControls();
     document.addEventListener(READING_YEAR_EVENT, (event) => applyShelfYear(event.detail.year));
 
@@ -105,13 +103,6 @@ function bindShelfControls() {
                 break;
         }
     });
-}
-
-function bsOnResize() {
-    clearTimeout(bsResizeTimer);
-    bsResizeTimer = setTimeout(() => {
-        if (bsCurrentView === 'shelf') renderShelfView();
-    }, 200);
 }
 
 // 같은 책(bookIsbn)의 재독 순번. renderShelf/bsRerender에서 매번 다시 계산한다.
@@ -418,9 +409,6 @@ function setShelfView(view) {
 // ── 책 시각 속성 (책 id 시드로 고정: 새로고침해도 안 변함) ──
 const BS_FILLS = ['f-terra', 'f-ochre', 'f-sage', 'f-teal', 'f-cream', 'f-clay', 'f-plum', 'f-denim', 'f-olive', 'f-rust'];
 const BS_MOSAIC_MAX = 4; // 달력 한 칸에 보여주는 표지 수
-const BS_BOOK_MARGIN_PX = 6; // 책 좌우 margin 3*2 (bookshelf.css .bs-bkf)
-const BS_BOOKS_PADDING_PX = 8; // 책 줄 좌우 padding 4*2 (bookshelf.css .bs-books)
-const BS_BOOKS_GAP_PX = 7; // 책 사이 gap (bookshelf.css .bs-books)
 
 function bsHash(str) {
     let h = 2166136261;
@@ -607,10 +595,7 @@ function fillCellCovers(cell, entries) {
 // ── 책장 뷰 (연도별 그룹, 여러 단으로 wrap) ──
 function renderShelfView() {
     const host = document.getElementById('viewShelf');
-    const scene = document.getElementById('bsScene');
     if (!host || host.classList.contains('hidden')) return;
-    const innerW = scene.clientWidth - 40; // scene 좌우 패딩(20*2)
-    if (innerW <= 0) return; // 아직 화면에 없음 (탭 전환 시 다시 렌더)
     host.innerHTML = '';
 
     const reading = visibleReading();
@@ -625,7 +610,7 @@ function renderShelfView() {
 
     if (reading.length > 0) {
         renderShelfSection(host, { label: '읽는 중', now: true, count: reading.length },
-            reading, { plant: true }, innerW);
+            reading);
     }
 
     const byYear = {};
@@ -636,12 +621,12 @@ function renderShelfView() {
     Object.keys(byYear).sort((a, b) => b.localeCompare(a)).forEach(year => {
         const list = byYear[year];
         renderShelfSection(host, { label: year, count: list.length },
-            list, {}, innerW);
+            list);
     });
 }
 
-// 한 그룹을 라벨 + 여러 선반 줄로 렌더 (책 칸 너비 합으로 줄바꿈)
-function renderShelfSection(host, meta, entries, opts, innerW) {
+// 그룹별 그리드의 열 수와 줄바꿈은 bookshelf.css에서 관리한다.
+function renderShelfSection(host, meta, entries) {
     const wrap = document.createElement('div');
     wrap.className = 'bs-shelf';
 
@@ -650,35 +635,15 @@ function renderShelfSection(host, meta, entries, opts, innerW) {
     label.innerHTML = `${escapeHtml(meta.label)} <span class="n">${meta.now ? meta.count + '권' : '· ' + meta.count}</span>`;
     wrap.appendChild(label);
 
-    const bookW = parseFloat(getComputedStyle(host).getPropertyValue('--bs-book-w')) || 74;
-    const items = entries.map(entry => ({ entry, w: bookW + BS_BOOK_MARGIN_PX }));
-    if (opts.plant) items.push({ plant: true, w: 54 });
-
-    const rowLimit = innerW - BS_BOOKS_PADDING_PX;
-    let row = [];
-    let rowW = 0;
-    const flush = () => {
-        if (!row.length) return;
-        const books = document.createElement('div');
-        books.className = 'bs-books';
-        row.forEach(it => {
-            books.appendChild(it.plant ? makePlant() : makeFaced(it.entry));
-        });
-        wrap.appendChild(books);
-        const plank = document.createElement('div');
-        plank.className = 'bs-plank';
-        wrap.appendChild(plank);
-        row = [];
-        rowW = 0;
-    };
-    items.forEach(it => {
-        const w = row.length ? it.w + BS_BOOKS_GAP_PX : it.w;
-        if (rowW + w > rowLimit && row.length) flush();
-        rowW += row.length ? it.w + BS_BOOKS_GAP_PX : it.w;
-        row.push(it);
+    const books = document.createElement('div');
+    books.className = 'bs-books';
+    entries.forEach(entry => {
+        const slot = document.createElement('div');
+        slot.className = 'bs-slot';
+        slot.appendChild(makeFaced(entry));
+        books.appendChild(slot);
     });
-    flush();
-
+    wrap.appendChild(books);
     host.appendChild(wrap);
 }
 
@@ -694,14 +659,6 @@ function makeFaced(entry) {
     el.innerHTML = `${mark}${badge}<span class="ct">${escapeHtml(entry.bookTitle)}</span><span class="ca">${escapeHtml(entry.bookAuthor)}</span>`;
     attachCover(el, entry);
     el.onclick = () => openEntryDetail(entry);
-    return el;
-}
-
-function makePlant() {
-    const el = document.createElement('div');
-    el.className = 'bs-plant';
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<span class="leaf l3"></span><span class="leaf l1"></span><span class="leaf l2"></span><span class="pot"></span>';
     return el;
 }
 

@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('내 책장 - BookView')}"></head>
-<body class="bg-gradient-to-br from-stone-100 to-stone-50 min-h-screen">
+<body class="bg-white min-h-screen">
     <header th:replace="~{layout :: header}"></header>
 
     <div class="max-w-7xl mx-auto px-5 py-5">
         <link rel="stylesheet" href="/css/bookshelf.css">
         <div id="panelShelf" data-owner="true">
+            <div class="bs-toolbar">
+                <h1 class="page-title">내 책장</h1>
+                <div class="spacer"></div>
+                <button type="button" data-action="bs-add-open" class="bs-add">＋ 책 추가</button>
+            </div>
+
             <!-- 독서 통계 -->
             <section id="readingStats" class="bs-stats hidden" aria-labelledby="readingStatsTitle">
-                <h3 id="readingStatsTitle" class="bs-stats-title">📊 독서 통계</h3>
+                <h3 id="readingStatsTitle" class="bs-stats-title">독서 통계</h3>
                 <div class="bs-stats-summary">
                     <div class="bs-stat"><span id="statThisMonth" class="bs-stat-num">0</span><span class="bs-stat-label">이번 달</span></div>
                     <div class="bs-stat"><span id="statThisYear" class="bs-stat-num">0</span><span class="bs-stat-label">올해</span></div>
@@ -22,14 +28,12 @@
             </section>
 
             <div class="bs-toolbar">
-                <h2 class="bs-h2">📚 내 서재</h2>
                 <span id="shelfBadge" class="bs-badge hidden" aria-live="polite"></span>
                 <div class="spacer"></div>
                 <div class="bs-seg" role="tablist" aria-label="뷰 전환">
                     <button type="button" class="bs-seg-btn" data-action="bs-view" data-view="calendar">달력</button>
                     <button type="button" class="bs-seg-btn" data-action="bs-view" data-view="shelf">책장</button>
                 </div>
-                <button type="button" data-action="bs-add-open" class="bs-add">＋ 책 추가</button>
             </div>
 
             <div class="bs-scene" id="bsScene">
