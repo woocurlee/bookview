@@ -2,6 +2,7 @@ package com.woocurlee.bookview.domain
 
 import com.woocurlee.bookview.common.MongoCollections
 import java.time.LocalDateTime
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.index.CompoundIndex
 import org.springframework.data.mongodb.core.index.Indexed
@@ -28,4 +29,6 @@ data class Review(
     val status: Status = Status.ACTIVE, // 리뷰 상태
     val createdAt: LocalDateTime = LocalDateTime.now(),
     val updatedAt: LocalDateTime = LocalDateTime.now(),
+    @param:Value(ReviewVisibility.READ_VALUE)
+    val visibility: String = ReviewVisibility.PUBLIC,
 )

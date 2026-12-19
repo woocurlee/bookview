@@ -62,6 +62,7 @@ class ReviewController(
                 rating = request.rating,
                 quote = request.quote,
                 content = request.content,
+                visibility = request.visibility,
             )
         return try {
             ResponseEntity.ok(reviewService.createReview(review))
@@ -86,6 +87,7 @@ class ReviewController(
                     request.content,
                     request.rating,
                     request.quote,
+                    request.visibility,
                 ) ?: return ResponseEntity.notFound().build()
             ResponseEntity.ok(updated)
         } catch (e: IllegalArgumentException) {

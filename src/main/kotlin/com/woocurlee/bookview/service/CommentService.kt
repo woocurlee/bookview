@@ -23,7 +23,7 @@ class CommentService(
     ): CommentResponse {
         // 1. 리뷰 존재 여부 확인
         val review =
-            reviewService.getReviewByIdInternal(request.reviewId)
+            reviewService.getReviewByIdInternal(request.reviewId, userId)
                 ?: throw IllegalArgumentException("존재하지 않는 리뷰입니다.")
 
         // 2. 내용 길이 검증
@@ -103,7 +103,15 @@ class CommentService(
             .associate { it.reviewId to it.count }
     }
 
-    fun getCommentsByReviewId(reviewId: String): List<CommentResponse> {
+    fun getVisibleComments(
+        reviewId: String,
+        viewer: String?,
+    ): List<CommentResponse> {
+        if (reviewService.getReviewByIdInternal(reviewId, viewer) == null) return emptyList()
+        return getCommentsByReviewId(reviewId)
+    }
+
+    private fun getCommentsByReviewId(reviewId: String): List<CommentResponse> {
         // 모든 댓글 조회 (삭제된 댓글 포함) — ACTIVE/DELETED를 한 번에
         val allComments =
             commentRepository.findByReviewIdAndStatusIn(reviewId, listOf(Status.ACTIVE, Status.DELETED))
@@ -139,6 +147,9 @@ class CommentService(
             commentRepository.findById(commentId).orElse(null)
                 ?: throw IllegalArgumentException("존재하지 않는 댓글입니다.")
 
+        if (reviewService.getReviewByIdInternal(comment.reviewId, userId) == null) {
+            throw IllegalArgumentException("존재하지 않는 댓글입니다.")
+        }
         if (comment.status == Status.DELETED) {
             throw IllegalArgumentException("이미 삭제된 댓글입니다.")
         }

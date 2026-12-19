@@ -21,7 +21,7 @@ class ReviewLikeService(
         googleId: String,
     ): LikeResponse {
         val review =
-            reviewService.getReviewByReviewNo(reviewNo)
+            reviewService.getReviewByReviewNo(reviewNo, googleId)
                 ?: throw IllegalArgumentException("존재하지 않는 리뷰입니다.")
 
         if (review.userId == googleId) {

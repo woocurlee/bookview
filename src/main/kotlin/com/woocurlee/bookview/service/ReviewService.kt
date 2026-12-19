@@ -3,6 +3,7 @@ package com.woocurlee.bookview.service
 import com.woocurlee.bookview.common.SequenceNames
 import com.woocurlee.bookview.domain.BlockAction
 import com.woocurlee.bookview.domain.Review
+import com.woocurlee.bookview.domain.ReviewVisibility
 import com.woocurlee.bookview.domain.Status
 import com.woocurlee.bookview.domain.TargetType
 import com.woocurlee.bookview.domain.User
@@ -55,7 +56,7 @@ class ReviewService(
         currentGoogleId: String?,
     ): ReviewDetail? {
         val review =
-            reviewRepository.findByReviewNoAndStatusIn(reviewNo, listOf(Status.ACTIVE, Status.BLOCK))
+            reviewRepository.findByReviewNoAndStatusIn(reviewNo, listOf(Status.ACTIVE, Status.BLOCK), currentGoogleId)
                 ?: return null
         val author = userService.findByGoogleId(review.userId)
         val isOwner = currentGoogleId != null && currentGoogleId == review.userId
@@ -90,6 +91,7 @@ class ReviewService(
 
     /** @throws IllegalArgumentException 별점이 1~5가 아닐 때 */
     fun createReview(review: Review): Review {
+        ReviewVisibility.validate(review.visibility)
         validateRating(review.rating)
         val reviewNo = sequenceService.getNextSequence(SequenceNames.REVIEW_SEQ)
 
@@ -128,8 +130,10 @@ class ReviewService(
         content: String,
         rating: Int,
         quote: String,
+        visibility: String? = null,
     ): Review? {
         val review = findOwnedReview(id, userId, listOf(Status.ACTIVE)) ?: return null
+        visibility?.let(ReviewVisibility::validate)
         validateRating(rating)
 
         // XSS 방지: HTML 새니타이즈
@@ -138,6 +142,7 @@ class ReviewService(
                 title = HtmlSanitizer.toPlainText(title),
                 content = HtmlSanitizer.sanitize(content),
                 rating = rating,
+                visibility = visibility ?: review.visibility,
                 quote = HtmlSanitizer.toPlainText(quote),
                 updatedAt = LocalDateTime.now(),
             )
@@ -173,12 +178,15 @@ class ReviewService(
         }
     }
 
-    fun getReviewByReviewNo(reviewNo: Long): Review? = reviewRepository.findByReviewNoAndStatus(reviewNo, Status.ACTIVE)
+    fun getReviewByReviewNo(
+        reviewNo: Long,
+        viewer: String?,
+    ): Review? = reviewRepository.findByReviewNoAndStatus(reviewNo, Status.ACTIVE, viewer)
 
-    fun getReviewByIdInternal(id: String): Review? {
-        val review = reviewRepository.findById(id).orElse(null)
-        return if (review?.status == Status.ACTIVE) review else null
-    }
+    fun getReviewByIdInternal(
+        id: String,
+        viewer: String?,
+    ): Review? = reviewRepository.findVisibleById(id, Status.ACTIVE, viewer)
 
     fun getActiveReviewsForSitemap(
         page: Int,

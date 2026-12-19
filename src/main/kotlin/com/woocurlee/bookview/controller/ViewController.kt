@@ -1,6 +1,7 @@
 package com.woocurlee.bookview.controller
 
 import com.woocurlee.bookview.domain.BookshelfEntry
+import com.woocurlee.bookview.domain.ReviewVisibility
 import com.woocurlee.bookview.dto.CommentResponse
 import com.woocurlee.bookview.dto.toView
 import com.woocurlee.bookview.service.BookshelfService
@@ -205,6 +206,11 @@ class ViewController(
         model.addAttribute("commentRepliesMap", commentTree?.repliesMap ?: emptyMap<String, List<CommentResponse>>())
         model.addAttribute("commentCount", commentTree?.count ?: 0)
 
+        if (detail.review.visibility != ReviewVisibility.PUBLIC) {
+            model.addAttribute("seoTitle", "나만 보기 | BookView")
+            return "review-detail"
+        }
+
         // SEO
         model.addAttribute("seoTitle", "${detail.review.title} - ${detail.review.bookTitle} | BookView")
         model.addAttribute(
@@ -237,7 +243,7 @@ class ViewController(
         val user = addUserToModel(principal, userService, model)
         if (user != null && !user.isNicknameSet) return "redirect:/setup-nickname"
 
-        val review = reviewService.getReviewByReviewNo(reviewNo) ?: return "redirect:/"
+        val review = reviewService.getReviewByReviewNo(reviewNo, user?.googleId) ?: return "redirect:/"
 
         val attributes = principal as? Map<*, *>
         val googleId = attributes?.get("sub")?.toString()

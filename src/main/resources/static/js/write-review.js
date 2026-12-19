@@ -262,6 +262,7 @@ async function submitReview() {
     const title = document.getElementById('reviewTitle').value.trim();
     const quote = document.getElementById('quote').value.trim();
     const content = window.reviewEditor.getHTML();
+    const visibility = document.getElementById('privateReview').checked ? 'PRIVATE' : 'PUBLIC';
 
     // 유효성 검사
     if (!title) {
@@ -302,6 +303,7 @@ async function submitReview() {
             await API.put(`/api/reviews/${editData.dataset.reviewId}`, {
                 title: title,
                 rating: selectedRating,
+                visibility: visibility,
                 quote: quote,
                 content: content
             });
@@ -317,6 +319,7 @@ async function submitReview() {
                 bookIsbn: selectedBook.isbn,
                 bookThumbnail: selectedBook.thumbnail,
                 rating: selectedRating,
+                visibility: visibility,
                 quote: quote,
                 content: content
             });
