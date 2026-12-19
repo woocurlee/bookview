@@ -1,0 +1,141 @@
+:root {
+    --surface: #fff;
+    --ink: #151b28;
+    --muted: #536076;
+    --sunday: #b42338;
+    --accent: #234dd9;
+    --accent-hover: #1839a7;
+    --tint: #f2f6ff;
+    --line: #dce1ea;
+    --chart: #92adf7;
+    --radius: 4px;
+    --cover-shadow: 2px 4px 7px rgb(21 27 40 / 14%);
+}
+
+body {
+    font-family: "Noto Sans KR", sans-serif;
+    color: var(--ink);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.brand { display: block; width: 104px; height: auto; margin-inline: auto; }
+.brand.brand-hero { width: clamp(180px, 34vw, 260px); }
+
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header > div:first-child { padding-block: 14px; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); }
+.page-title { font-size: 36px; font-weight: 700; letter-spacing: -.04em; }
+.feed-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 20px; }
+/* 피드에서는 제목 옆에 작성 동작을 한 번만 노출한다. */
+.feed-page .nav-compose { display: none; }
+.compose {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--surface);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s ease;
+}
+.compose:hover, .compose:focus-visible { background: var(--accent-hover); }
+.compose:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.feed-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.feed-cover {
+    width: 94px;
+    aspect-ratio: 120 / 172;
+    object-fit: cover;
+    flex: none;
+    box-shadow: var(--cover-shadow);
+}
+
+.feed-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.feed-title { font-weight: 700; font-size: 20px; letter-spacing: -.04em; line-height: 1.4; }
+.feed-card:hover .feed-title { color: var(--accent); }
+.feed-info { order: -1; font-size: 13px; color: var(--muted); }
+.feed-rating { color: var(--accent); font-size: 14px; }
+.feed-quote { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--accent); font-size: 14px; }
+.feed-preview { font-size: 15px; line-height: 1.7; }
+.feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.review-quote { margin: 28px 0; padding: 12px 20px; border-left: 3px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 19px; }
+.paper .review-content { font-size: 17px; line-height: 1.9; }
+
+@media (max-width: 650px) {
+    .brand { width: 88px; }
+    .page-title { font-size: 26px; }
+    .feed-heading { flex-wrap: wrap; }
+    .compose { font-size: 14px; padding: 10px 12px; }
+    .feed-card { align-items: flex-start; gap: 13px; }
+    .feed-cover { width: 74px; }
+    .feed-title { font-size: 18px; }
+    .feed-info, .feed-meta { font-size: 12px; }
+    .feed-preview { font-size: 14px; line-height: 1.55; }
+    .review-quote { font-size: 17px; margin: 20px 0; padding: 12px; }
+    .paper .review-content { font-size: 16px; line-height: 1.85; }
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 18px 0;
+    background: var(--tint);
+    border-radius: var(--radius);
+}
+
+.profile-reviews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    column-gap: 28px;
+}
+
+.profile-review {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 0;
+    min-height: 114px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-review:hover { color: var(--accent); }
+.profile-cover { width: 60px; height: 86px; object-fit: cover; box-shadow: var(--cover-shadow); }
+
+.feed-card:not(:has(.feed-cover))::before,
+.profile-review:not(:has(.profile-cover))::before {
+    content: "표지 없음";
+    display: grid;
+    place-items: center;
+    flex: none;
+    aspect-ratio: 120 / 172;
+    background: var(--tint);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.feed-card::before { width: 94px; }
+.profile-review::before { width: 60px; }
+
+@media (max-width: 650px) {
+    .feed-card::before { width: 74px; }
+}
