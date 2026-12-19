@@ -30,9 +30,6 @@ async function loadMoreReviews() {
         loadingEl.classList.remove('hidden');
     }
 
-    // 현재 스크롤 위치 저장
-    const scrollHeight = document.documentElement.scrollHeight;
-
     try {
         const data = await API.get(`/api/reviews?page=${currentPage}&size=10`);
 
@@ -46,10 +43,6 @@ async function loadMoreReviews() {
             });
             currentPage++;
             hasMore = data.hasMore;
-
-            // 스크롤 위치 조정
-            const newScrollHeight = document.documentElement.scrollHeight;
-            window.scrollTo(0, window.scrollY + (newScrollHeight - scrollHeight));
         } else {
             hasMore = false;
         }
@@ -104,6 +97,49 @@ function createReviewCard(review, contentPreview, commentCount = 0) {
     `;
 }
 
+// 뒤로가기로 돌아오면 첫 페이지만 새로 그려지므로, 보던 카드와 불러온 페이지 수를 방문 기록에 남긴다.
+function saveFeedPosition() {
+    const cards = [...document.querySelectorAll('#reviewsContainer > a')];
+    const card = cards.find(el => el.getBoundingClientRect().bottom > 0);
+    if (!card) return;
+    history.replaceState({
+        feedPages: currentPage,
+        feedCard: card.getAttribute('href'),
+        feedCardTop: card.getBoundingClientRect().top
+    }, '');
+}
+
+async function restoreFeedPosition() {
+    const saved = history.state;
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type !== 'back_forward' || !(saved?.feedPages > 1)) return;
+
+    // 복원 중에 사용자가 직접 움직이면 화면을 옮기지 않는다.
+    const userMove = new AbortController();
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => {
+        window.addEventListener(type, () => userMove.abort(), { passive: true, signal: userMove.signal });
+    });
+
+    const findCard = () => [...document.querySelectorAll('#reviewsContainer > a')]
+        .find(el => el.getAttribute('href') === saved.feedCard);
+    // 그사이 새 글이 올라와 보던 카드가 밀렸으면 한 페이지까지 더 불러온다.
+    while (!userMove.signal.aborted && hasMore
+        && (currentPage < saved.feedPages || (currentPage === saved.feedPages && !findCard()))) {
+        const page = currentPage;
+        await loadMoreReviews();
+        if (currentPage === page) break;
+    }
+
+    const card = findCard();
+    if (card && !userMove.signal.aborted) {
+        window.scrollBy(0, card.getBoundingClientRect().top - saved.feedCardTop);
+    }
+    userMove.abort();
+}
+
+restoreFeedPosition();
+document.addEventListener('click', saveFeedPosition, true);
+
 // 스크롤 이벤트 리스너
 let scrollTimeout;
 window.addEventListener('scroll', () => {
@@ -114,5 +150,6 @@ window.addEventListener('scroll', () => {
         if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 300) {
             loadMoreReviews();
         }
+        saveFeedPosition();
     }, 100);
 });
