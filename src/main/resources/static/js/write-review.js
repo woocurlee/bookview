@@ -208,8 +208,8 @@ async function searchBooks(loadMore = false) {
                 bookItem.innerHTML = `
                     ${coverImgTag(book.thumbnail, 'w-full h-48 object-contain rounded mb-3', book.title)}
                     <div class="flex-1">
-                        <div class="font-semibold mb-1 line-clamp-2">${book.title}</div>
-                        <div class="text-gray-600 text-sm line-clamp-1">${book.authors.join(', ')}</div>
+                        <div class="font-semibold mb-1 line-clamp-2">${escapeHtml(book.title)}</div>
+                        <div class="text-gray-600 text-sm line-clamp-1">${escapeHtml((book.authors || []).join(', '))}</div>
                     </div>
                 `;
                 bookList.appendChild(bookItem);
