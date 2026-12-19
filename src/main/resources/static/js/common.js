@@ -1,11 +1,12 @@
 // 공통 유틸리티 함수들
 
 /**
- * 별점 HTML 생성
+ * 별점 HTML 생성. 범위 밖으로 저장된 값도 1~maxRating 안에서 그린다.
  */
 function createStarRating(rating, maxRating = 5) {
-    const filled = '★'.repeat(rating);
-    const empty = '☆'.repeat(maxRating - rating);
+    const count = Math.min(maxRating, Math.max(1, Math.trunc(Number(rating)) || 1));
+    const filled = '★'.repeat(count);
+    const empty = '☆'.repeat(maxRating - count);
     return filled + empty;
 }
 

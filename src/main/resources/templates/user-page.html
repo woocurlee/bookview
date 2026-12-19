@@ -133,8 +133,8 @@
                              class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
                             <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center p-4">
                                 <h3 class="text-white font-bold text-sm md:text-base mb-2" th:text="${review.title}">제목</h3>
-                                <div class="text-yellow-400 text-xs md:text-sm">
-                                    <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span><span th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">☆</span>
+                                <div class="text-yellow-400 text-xs md:text-sm" th:with="stars=${review.rating < 1 ? 1 : (review.rating > 5 ? 5 : review.rating)}">
+                                    <span th:each="i : ${#numbers.sequence(1, stars)}">★</span><span th:if="${stars < 5}" th:each="i : ${#numbers.sequence(stars + 1, 5)}">☆</span>
                                 </div>
                             </div>
                         </div>

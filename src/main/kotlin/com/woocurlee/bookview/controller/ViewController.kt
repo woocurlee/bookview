@@ -280,7 +280,7 @@ class ViewController(
                         "reviewRating" to
                             mapOf(
                                 "@type" to "Rating",
-                                "ratingValue" to detail.review.rating,
+                                "ratingValue" to ReviewService.clampRating(detail.review.rating),
                                 "bestRating" to 5,
                                 "worstRating" to 1,
                             ),
