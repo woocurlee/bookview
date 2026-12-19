@@ -79,16 +79,18 @@ class ReviewService(
         )
     }
 
-    /** 리뷰 목록의 평균 별점·총 좋아요 수를 계산한다. */
+    /** 리뷰 목록의 평균 별점·총 좋아요 수를 계산한다. 범위 밖으로 저장된 별점은 1~5로 맞춰 계산한다. */
     fun calculateStats(reviews: List<Review>): ReviewStats {
-        val avg = if (reviews.isEmpty()) 0.0 else reviews.sumOf { it.rating }.toDouble() / reviews.size
+        val avg = if (reviews.isEmpty()) 0.0 else reviews.sumOf { clampRating(it.rating) }.toDouble() / reviews.size
         return ReviewStats(
             avgRating = String.format("%.1f", avg),
             totalLikes = reviews.sumOf { it.likeCount },
         )
     }
 
+    /** @throws IllegalArgumentException 별점이 1~5가 아닐 때 */
     fun createReview(review: Review): Review {
+        validateRating(review.rating)
         val reviewNo = sequenceService.getNextSequence(SequenceNames.REVIEW_SEQ)
 
         // XSS 방지: HTML 새니타이즈
@@ -114,15 +116,21 @@ class ReviewService(
             .mapNotNull { review -> review.id?.let { it to HtmlSanitizer.toPlainText(review.content) } }
             .toMap()
 
+    /**
+     * 작성자 본인의 ACTIVE 리뷰만 수정한다. 차단된 글은 수정 화면과 같게 수정할 수 없다.
+     * @return 리뷰가 없거나 작성자가 아니면 null
+     * @throws IllegalArgumentException 별점이 1~5가 아닐 때
+     */
     fun updateReview(
         id: String,
+        userId: String,
         title: String,
         content: String,
         rating: Int,
         quote: String,
     ): Review? {
-        val review = reviewRepository.findById(id).orElse(null) ?: return null
-        if (review.status == Status.DELETED) return null
+        val review = findOwnedReview(id, userId, listOf(Status.ACTIVE)) ?: return null
+        validateRating(rating)
 
         // XSS 방지: HTML 새니타이즈
         val updated =
@@ -136,14 +144,33 @@ class ReviewService(
         return reviewRepository.save(updated)
     }
 
-    fun deleteReview(id: String) {
-        val review = reviewRepository.findById(id).orElse(null) ?: return
-        val deleted =
-            review.copy(
-                status = Status.DELETED,
-                updatedAt = LocalDateTime.now(),
-            )
-        reviewRepository.save(deleted)
+    /**
+     * 작성자 본인의 리뷰를 소프트 삭제한다. 차단된 글도 작성자는 삭제할 수 있다.
+     * @return 리뷰가 없거나 이미 삭제됐거나 작성자가 아니면 false
+     */
+    fun deleteReview(
+        id: String,
+        userId: String,
+    ): Boolean {
+        val review = findOwnedReview(id, userId, listOf(Status.ACTIVE, Status.BLOCK)) ?: return false
+        reviewRepository.save(review.copy(status = Status.DELETED, updatedAt = LocalDateTime.now()))
+        return true
+    }
+
+    private fun findOwnedReview(
+        id: String,
+        userId: String,
+        statuses: List<Status>,
+    ): Review? {
+        val review = reviewRepository.findById(id).orElse(null) ?: return null
+        if (review.status !in statuses || review.userId != userId) return null
+        return review
+    }
+
+    private fun validateRating(rating: Int) {
+        if (rating !in MIN_RATING..MAX_RATING) {
+            throw IllegalArgumentException("별점은 ${MIN_RATING}~${MAX_RATING} 사이로 선택해주세요.")
+        }
     }
 
     fun getReviewByReviewNo(reviewNo: Long): Review? = reviewRepository.findByReviewNoAndStatus(reviewNo, Status.ACTIVE)
@@ -163,4 +190,12 @@ class ReviewService(
         )
 
     fun countActiveReviews(): Long = reviewRepository.countByStatus(Status.ACTIVE)
+
+    companion object {
+        const val MIN_RATING = 1
+        const val MAX_RATING = 5
+
+        /** 이미 범위 밖으로 저장된 별점을 화면과 통계에 쓸 수 있게 1~5로 맞춘다. */
+        fun clampRating(rating: Int): Int = rating.coerceIn(MIN_RATING, MAX_RATING)
+    }
 }

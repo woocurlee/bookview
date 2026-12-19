@@ -50,12 +50,10 @@ class ReviewController(
     fun createReview(
         @RequestBody request: CreateReviewRequest,
         @AuthenticationPrincipal principal: Any,
-    ): ResponseEntity<Review> {
-        val attributes = principal as Map<*, *>
-        val googleId = attributes["sub"].toString()
+    ): ResponseEntity<Any> {
         val review =
             Review(
-                userId = googleId,
+                userId = googleIdOf(principal),
                 title = request.title,
                 bookTitle = request.bookTitle,
                 bookAuthor = request.bookAuthor,
@@ -65,7 +63,11 @@ class ReviewController(
                 quote = request.quote,
                 content = request.content,
             )
-        return ResponseEntity.ok(reviewService.createReview(review))
+        return try {
+            ResponseEntity.ok(reviewService.createReview(review))
+        } catch (e: IllegalArgumentException) {
+            badRequest(e)
+        }
     }
 
     @PutMapping("/{id}")
@@ -73,18 +75,36 @@ class ReviewController(
     fun updateReview(
         @PathVariable id: String,
         @RequestBody request: UpdateReviewRequest,
-    ): ResponseEntity<Review> {
-        val updated =
-            reviewService.updateReview(id, request.title, request.content, request.rating, request.quote)
-                ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(updated)
-    }
+        @AuthenticationPrincipal principal: Any,
+    ): ResponseEntity<Any> =
+        try {
+            val updated =
+                reviewService.updateReview(
+                    id,
+                    googleIdOf(principal),
+                    request.title,
+                    request.content,
+                    request.rating,
+                    request.quote,
+                ) ?: return ResponseEntity.notFound().build()
+            ResponseEntity.ok(updated)
+        } catch (e: IllegalArgumentException) {
+            badRequest(e)
+        }
 
     @DeleteMapping("/{id}")
     fun deleteReview(
         @PathVariable id: String,
-    ): ResponseEntity<Void> {
-        reviewService.deleteReview(id)
-        return ResponseEntity.noContent().build()
-    }
+        @AuthenticationPrincipal principal: Any,
+    ): ResponseEntity<Void> =
+        if (reviewService.deleteReview(id, googleIdOf(principal))) {
+            ResponseEntity.noContent().build()
+        } else {
+            ResponseEntity.notFound().build()
+        }
+
+    private fun googleIdOf(principal: Any): String = (principal as Map<*, *>)["sub"].toString()
+
+    private fun badRequest(e: IllegalArgumentException): ResponseEntity<Any> =
+        ResponseEntity.badRequest().body(mapOf("message" to (e.message ?: "잘못된 요청입니다.")))
 }
