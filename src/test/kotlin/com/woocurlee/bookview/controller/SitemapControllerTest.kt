@@ -55,11 +55,7 @@ class SitemapControllerTest {
 
     @Test
     fun `reviews sitemap - URL과 lastmod 포함`() {
-        val projection =
-            object : ReviewSitemapProjection {
-                override val reviewNo = 42L
-                override val updatedAt: LocalDateTime = LocalDateTime.of(2024, 6, 1, 0, 0)
-            }
+        val projection = ReviewSitemapProjection(42L, LocalDateTime.of(2024, 6, 1, 0, 0))
         given(reviewService.getActiveReviewsForSitemap(0, 1000)).willReturn(PageImpl(listOf(projection)))
 
         val body = controller.reviewsSitemap(0).body!!
@@ -70,11 +66,7 @@ class SitemapControllerTest {
 
     @Test
     fun `reviews sitemap - reviewNo null이면 URL 제외`() {
-        val projection =
-            object : ReviewSitemapProjection {
-                override val reviewNo: Long? = null
-                override val updatedAt: LocalDateTime = LocalDateTime.now()
-            }
+        val projection = ReviewSitemapProjection(null, LocalDateTime.now())
         given(reviewService.getActiveReviewsForSitemap(0, 1000)).willReturn(PageImpl(listOf(projection)))
 
         val body = controller.reviewsSitemap(0).body!!

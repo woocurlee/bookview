@@ -58,6 +58,7 @@
 
                         <div class="min-w-0 flex-1">
                             <div class="space-y-1">
+                                <span th:if="${review.visibility != 'PUBLIC'}" class="inline-block rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800">나만 보기</span>
                                 <h3 class="font-bold text-sm md:text-base line-clamp-2" th:text="${review.title}">제목</h3>
                                 <div class="text-yellow-400 text-xs md:text-sm">
                                     <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span><span th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">☆</span>

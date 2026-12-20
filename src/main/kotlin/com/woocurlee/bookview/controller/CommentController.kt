@@ -39,8 +39,9 @@ class CommentController(
     @GetMapping
     fun getComments(
         @RequestParam reviewId: String,
+        @AuthenticationPrincipal principal: Any?,
     ): ResponseEntity<List<CommentResponse>> {
-        val comments = commentService.getCommentsByReviewId(reviewId)
+        val comments = commentService.getVisibleComments(reviewId, (principal as? Map<*, *>)?.get("sub")?.toString())
         return ResponseEntity.ok(comments)
     }
 

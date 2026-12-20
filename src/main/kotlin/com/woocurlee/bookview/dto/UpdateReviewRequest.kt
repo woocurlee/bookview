@@ -5,4 +5,5 @@ data class UpdateReviewRequest(
     val content: String,
     val rating: Int,
     val quote: String,
+    val visibility: String? = null,
 )

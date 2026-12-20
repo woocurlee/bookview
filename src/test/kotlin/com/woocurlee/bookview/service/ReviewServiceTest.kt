@@ -95,6 +95,23 @@ class ReviewServiceTest {
         assertThat(reviewService.calculateStats(reviews).avgRating).isEqualTo("3.5")
     }
 
+    @Test
+    fun `수정 요청에서 공개 범위를 생략하면 나만 보기를 유지한다`() {
+        given(
+            reviewRepository.findById("r1"),
+        ).willReturn(Optional.of(review(Status.ACTIVE).copy(visibility = "PRIVATE")))
+        given(reviewRepository.save(any(Review::class.java))).willAnswer { it.getArgument(0) }
+        val updated = reviewService.updateReview("r1", "g-owner", "제목", "본문", 3, "명언")
+        assertThat(updated?.visibility).isEqualTo("PRIVATE")
+    }
+
+    @Test
+    fun `알 수 없는 공개 범위는 저장하지 않는다`() {
+        assertThatThrownBy { reviewService.createReview(review(Status.ACTIVE).copy(visibility = "OTHER")) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+        verifyNoInteractions(sequenceService, reviewRepository)
+    }
+
     private fun review(status: Status) =
         Review(
             id = "r1",
