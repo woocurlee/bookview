@@ -113,17 +113,13 @@
 
 #panelShelf .bs-books {
   --inset: 22px;
-  --plank: 14px;
+  --plank: 8px;
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   column-gap: 18px;
   padding-inline: var(--inset);
-  border: 10px solid var(--shelf-rim);
-  border-bottom: none;
-  border-radius: 7px 7px 3px 3px;
-  background: var(--shelf-back);
-  box-shadow: inset 0 6px 14px var(--shelf-shadow), 0 5px 8px -4px var(--shelf-shadow);
+  background: var(--surface);
 }
 #panelShelf .bs-slot {
   position: relative;
@@ -143,29 +139,20 @@
   bottom: 0;
   width: calc(100cqw + 2 * var(--inset));
   height: var(--plank);
-  background: var(--shelf-face);
-  border-top: 1px solid #ffffff70;
-  box-shadow: 0 -5px 8px -3px var(--shelf-shadow), 0 7px 9px -3px var(--shelf-shadow);
+  background: var(--line);
+  border-top: 1px solid var(--muted);
+  box-shadow: 0 3px 4px rgb(21 27 40 / 7%);
 }
 @media (max-width: 768px) {
   #panelShelf .bs-books {
     --inset: 12px;
-    --plank: 11px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 12px;
-    border-width: 6px;
   }
   #panelShelf .bs-slot { padding-top: 22px; }
   #panelShelf .bs-slot:nth-child(4n + 1)::after { content: ""; }
 }
 
-/* 밝은 참나무 책장 */
-#panelShelf .bs-books {
-  --shelf-face: repeating-linear-gradient(1deg, transparent 0 3px, #9959171a 4px, transparent 6px), linear-gradient(#f7deb9, #d5aa78 28%, #deb888 82%, #b58554);
-  --shelf-back: repeating-linear-gradient(92deg, #a2632310 0 1px, transparent 1px 26px, #b4753910 27px, transparent 30px 59px), #f6ead8;
-  --shelf-rim: #dbb786;
-  --shelf-shadow: rgb(94 54 17 / 24%);
-}
 #panelShelf .bs-year-empty { text-align: center; color: var(--edge); margin: 0; padding: 32px 0; }
 /* 읽는 중 책갈피 */
 #panelShelf .mark { position: absolute; top: -8px; left: 8px; width: 9px; height: 20px; background: var(--bs-accent); border: 2px solid var(--edge); border-radius: 2px 2px 0 0; z-index: 3; }
